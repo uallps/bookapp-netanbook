@@ -115,6 +115,18 @@ final class BookListViewModel {
         return book
     }
 
+    /// Añade varios libros a la vez, con su estado, y guarda una sola vez.
+    /// Ignora los que no tienen título y los que ya están (mismo `id`).
+    /// Devuelve cuántos ha añadido. Lo usan las características que importan
+    /// libros (por ejemplo, O7). Como son altas y no cambios, no avisa al registro.
+    @discardableResult
+    func addBooks(_ newBooks: [Book]) -> Int {
+        var ids = Set(books.map { $0.id })
+        let valid = newBooks.filter { Book.isValidTitle($0.title) && ids.insert($0.id).inserted }
+        if !valid.isEmpty { books.append(contentsOf: valid) }
+        return valid.count
+    }
+
     /// Borra un libro del listado. Avisa al registro antes y después, y el
     /// registro avisa a cada plugin de datos para que borre lo suyo.
     func removeBook(id: UUID) {

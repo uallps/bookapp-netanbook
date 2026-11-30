@@ -19,10 +19,6 @@ struct BookRowView: View {
     /// Acción del botón de F1 para avanzar páginas.
     let advanceProgress: () -> Void
 #endif
-#if Categorias
-    /// Nombres de las categorías del libro (F3); vacío si su ajuste está apagado.
-    var categoryNames: [String] = []
-#endif
 
     var body: some View {
         HStack {
@@ -38,12 +34,6 @@ struct BookRowView: View {
                 ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
                     pluginView.view
                 }
-#if Categorias
-                if !categoryNames.isEmpty {
-                    Text(categoryNames.joined(separator: " · "))
-                        .bookCaption(color: .bookAccent)
-                }
-#endif
 #if Progreso
                 if showProgress {
                     ReadingProgressView(progress: progress, advance: advanceProgress)

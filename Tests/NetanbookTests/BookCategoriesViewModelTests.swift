@@ -175,4 +175,94 @@ private final class FailingCategoriesStorage: BookCategoriesStorage {
     func loadCategories() throws -> BookCategoriesData { throw NothingSaved() }
     func saveCategories(_ data: BookCategoriesData) throws {}
 }
+
+/// Pruebas de F3 como plugin.
+@MainActor
+final class CategoriesPluginTests: XCTestCase {
+    private let dune = Book(title: "Dune")
+    private let emma = Book(title: "Emma")
+
+    /// Plugin con una categoría que solo tiene Dune.
+    private func makePlugin(enabled: Bool) -> (CategoriesPlugin, BookCategoriesViewModel, AppConfig, MockBookCategoriesStorage, UUID) {
+        let config = AppConfig(defaults: UserDefaults(suiteName: "CategoriesPluginTests-\(UUID().uuidString)")!)
+        config.showCategories = enabled
+        let storage = MockBookCategoriesStorage()
+        let viewModel = BookCategoriesViewModel(storage: storage)
+        let category = viewModel.addCategory(name: "Ciencia ficción")!
+        viewModel.setAssigned(true, bookID: dune.id, categoryID: category.id)
+        return (CategoriesPlugin(config: config, viewModel: viewModel), viewModel, config, storage, category.id)
+    }
+
+    func testElFiltroSoloDejaLosLibrosDeLaCategoria() async {
+        let (plugin, viewModel, _, _, categoryID) = makePlugin(enabled: true)
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        XCTAssertTrue(registry.includes(emma), "Sin categoría elegida se ven todos")
+
+        viewModel.selectFilter(categoryID)
+        XCTAssertTrue(registry.includes(dune))
+        XCTAssertFalse(registry.includes(emma))
+
+        viewModel.selectFilter(nil)
+        XCTAssertTrue(registry.includes(emma))
+    }
+
+    func testConElAjusteApagadoNoFiltra() async {
+        let (plugin, viewModel, config, _, categoryID) = makePlugin(enabled: true)
+        viewModel.selectFilter(categoryID)
+        XCTAssertFalse(plugin.includes(emma))
+
+        config.showCategories = false
+
+        XCTAssertTrue(plugin.includes(emma))
+    }
+
+    func testBorrarLaCategoriaElegidaQuitaElFiltro() async {
+        let (plugin, viewModel, _, _, categoryID) = makePlugin(enabled: true)
+        viewModel.selectFilter(categoryID)
+
+        viewModel.removeCategory(id: categoryID)
+
+        XCTAssertNil(viewModel.activeFilterID)
+        XCTAssertTrue(plugin.includes(emma))
+    }
+
+    func testBorrarUnLibroQuitaSusAsignacionesAunqueEsteApagado() async {
+        let (plugin, _, _, storage, _) = makePlugin(enabled: false)
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        let library = BookListViewModel(storageProvider: MockBookStorageProvider(books: [dune, emma]), registry: registry)
+        await library.loadBooks()
+
+        library.removeBook(id: dune.id)
+
+        XCTAssertTrue(storage.data.assignments.isEmpty)
+        XCTAssertEqual(storage.data.categories.count, 1)
+    }
+
+    func testCrearYAsignar() async {
+        let (_, viewModel, _, _, _) = makePlugin(enabled: true)
+
+        XCTAssertTrue(viewModel.createAndAssign(name: "Clásicos", bookID: emma.id))
+        XCTAssertFalse(viewModel.createAndAssign(name: "clasicos", bookID: dune.id))
+
+        XCTAssertEqual(viewModel.categories(for: emma.id).map(\.name), ["Clásicos"])
+        XCTAssertEqual(viewModel.categories(for: dune.id).map(\.name), ["Ciencia ficción"])
+    }
+
+    func testSusVistasSoloSalenConElAjusteEncendido() async {
+        let (plugin, _, config, _, _) = makePlugin(enabled: false)
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        let library = LibraryContext(books: [dune], addBook: { _, _ in nil })
+
+        XCTAssertTrue(registry.libraryHeaderViews(library: library).isEmpty)
+        XCTAssertEqual(registry.settingsViews().count, 1)
+        config.showCategories = true
+
+        XCTAssertEqual(registry.libraryHeaderViews(library: library).count, 1)
+        XCTAssertEqual(registry.bookRowViews(for: dune).count, 1)
+        XCTAssertEqual(registry.bookDetailViews(for: dune).count, 1)
+    }
+}
 #endif
