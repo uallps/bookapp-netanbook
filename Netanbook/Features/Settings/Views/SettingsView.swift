@@ -22,9 +22,6 @@ struct SettingsView: View {
 #if Progreso
                 Toggle("Mostrar el progreso de lectura", isOn: $config.showProgress)
 #endif
-#if Notas
-                Toggle("Mostrar notas y citas", isOn: $config.showNotes)
-#endif
 #if Categorias
                 Toggle("Mostrar categorías", isOn: $config.showCategories)
 #endif
@@ -34,16 +31,13 @@ struct SettingsView: View {
 #if SesionesLectura
                 Toggle("Mostrar sesiones de lectura", isOn: $config.showReadingSessions)
 #endif
-#if Prestamos
-                Toggle("Mostrar préstamos", isOn: $config.showLoans)
-#endif
 #if AltaISBN
                 Toggle("Mostrar alta por ISBN", isOn: $config.showISBN)
 #endif
 #if ObjetivoAnual
                 Toggle("Mostrar objetivo anual", isOn: $config.showAnnualGoal)
 #endif
-#if !(Progreso || Notas || Categorias || Valoraciones || SesionesLectura || Prestamos || AltaISBN || ObjetivoAnual)
+#if !(Progreso || Categorias || Valoraciones || SesionesLectura || AltaISBN || ObjetivoAnual)
                 // Sin características sin migrar: si tampoco hay plugins, es el producto base.
                 if pluginSettings.isEmpty {
                     Text("Este producto solo incluye el Core: no hay características que activar.")

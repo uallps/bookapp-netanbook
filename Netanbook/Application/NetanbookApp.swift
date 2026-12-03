@@ -23,6 +23,12 @@ struct NetanbookApp: App {
 #if Estadisticas
         PluginRegistry.shared.register(StatisticsPlugin(config: config))
 #endif
+#if Notas
+        PluginRegistry.shared.register(NotesPlugin(config: config))
+#endif
+#if Prestamos
+        PluginRegistry.shared.register(LoansPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 
