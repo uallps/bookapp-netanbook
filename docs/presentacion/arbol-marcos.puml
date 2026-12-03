@@ -1,0 +1,90 @@
+@startuml arbol-marcos
+' Árbol de características común + las dos originales de Marcos (O2 y O6).
+' Para el bloque individual de la presentación final (LPS, UAL 2026-27).
+' Notación: ● obligatoria (--@)  ○ opcional (--0)
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #F4F4F4
+  BorderColor #555555
+  RoundCorner 4
+}
+skinparam rectangle<<common>> {
+  BackgroundColor #E8EEF8
+  BorderColor #2456A6
+}
+skinparam rectangle<<mine>> {
+  BackgroundColor #FBF1E3
+  BorderColor #A0661B
+  FontStyle bold
+}
+skinparam ArrowColor #333333
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #888888
+hide stereotype
+title BookApp · Netanbook — Árbol común + O2 y O6 (Marcos)
+
+rectangle "BookApp\n(Netanbook)" as root
+
+' ---------- Core obligatorio ----------
+rectangle "Core" as core
+rectangle "Libro" as libro
+rectangle "Gestión de biblioteca\n(alta, consulta, edición,\ncambio de estado, eliminación)" as gestion
+rectangle "Persistencia local" as persist
+rectangle "JSON" as json
+rectangle "SwiftData" as swiftdata
+
+root -down-@ core
+core -down-@ libro
+core -down-@ gestion
+core -down-@ persist
+persist -down- json
+persist -down- swiftdata
+note bottom of persist
+  XOR: JSON o SwiftData,
+  una sola a la vez
+end note
+
+' ---------- Cinco features comunes ----------
+rectangle "F1 Progreso" <<common>> as f1
+rectangle "F2 Notas y citas\n(responsable: Marcos)" <<common>> as f2
+rectangle "F3 Categorías" <<common>> as f3
+rectangle "F4 Valoraciones\ny reseñas" <<common>> as f4
+rectangle "F5 Estadísticas" <<common>> as f5
+
+root -down-0 f1
+root -down-0 f2
+root -down-0 f3
+root -down-0 f4
+root -down-0 f5
+
+' ---------- Las dos originales de Marcos ----------
+rectangle "O2 Préstamos" <<mine>> as o2
+rectangle "O6 Lista de deseos" <<mine>> as o6
+
+root -down-0 o2
+root -down-0 o6
+
+note bottom of o2
+  Opcional, sin requires ni excludes.
+  Datos por libro (préstamo abierto e
+  historial) en su propio JSON. En el
+  detalle del libro. Al borrar el libro
+  se borran sus préstamos.
+end note
+
+note bottom of o6
+  Opcional, sin requires ni excludes.
+  Los deseos no son libros: al
+  conseguirlo, pasa a la biblioteca
+  con el alta del Core. En la cabecera
+  del listado; al borrar el libro se
+  borra la marca de la lista.
+end note
+
+legend right
+  ● obligatoria   ○ opcional (independiente, sin grupo OR)
+  azul = común F1–F5 · naranja = originales de Marcos
+  Producto de Marcos: --traits Notas,Prestamos,ListaDeseos
+endlegend
+@enduml
