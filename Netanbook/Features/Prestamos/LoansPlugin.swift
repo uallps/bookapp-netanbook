@@ -4,10 +4,13 @@ import SwiftUI
 
 /// Plugin de O2 · Préstamos.
 ///
-/// Es un plugin de datos (al borrar un libro, borra sus préstamos) y de vista:
-/// en la fila, a quién está prestado el libro (y si ya ha vencido); en el
-/// detalle, la sección de préstamos; y su ajuste. Envuelve al ViewModel de O2:
-/// las vistas reciben datos y closures, nunca el ViewModel.
+/// Es un plugin de datos (al borrar un libro, borra sus préstamos) y de vista
+/// (la sección del detalle y su ajuste). Envuelve al ViewModel de O2: la vista
+/// recibe datos y closures, nunca el ViewModel.
+///
+/// No aporta nada a la fila a propósito: si la fila leyera los préstamos, cada
+/// préstamo redibujaría el listado con el detalle abierto, y en Windows
+/// SwiftOpenUI vuelve a montar entonces las secciones del detalle sin pintarlas.
 ///
 /// El núcleo no lo nombra: solo `NetanbookApp` lo crea y lo registra, dentro
 /// de `#if Prestamos`. Los préstamos van en su propio fichero
@@ -35,15 +38,6 @@ final class LoansPlugin: DataPlugin, ViewPlugin {
     /// El ajuste «Mostrar préstamos».
     var isEnabled: Bool { config.showLoans }
 
-    /// En la fila, solo si el libro está prestado. Un libro en casa no añade nada.
-    @ViewBuilder
-    func bookRowView(for book: Book) -> some View {
-        if let loan = viewModel.openLoan(for: book.id) {
-            Text(Self.rowText(for: loan))
-                .bookCaption(color: loan.isOverdue() ? .red : .bookAccent)
-        }
-    }
-
     func bookDetailView(for book: Book) -> some View {
         BookLoansView(data: loansData(for: book.id))
     }
@@ -63,13 +57,6 @@ final class LoansPlugin: DataPlugin, ViewPlugin {
             lend: { self.viewModel.lend(bookID: bookID, to: $0, days: $1) },
             markReturned: { self.viewModel.markReturned(id: $0) }
         )
-    }
-
-    /// Texto de la fila de un libro prestado: «Prestado a Ana» o, si ya pasó
-    /// el día de devolución, «Prestado a Ana · ¡vencido!».
-    static func rowText(for loan: BookLoan, at date: Date = Date()) -> String {
-        let text = "Prestado a \(loan.borrowerName)"
-        return loan.isOverdue(at: date) ? text + " · ¡vencido!" : text
     }
 }
 #endif

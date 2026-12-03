@@ -41,8 +41,9 @@ final class LoansPluginTests: XCTestCase {
         XCTAssertEqual(loans.openLoan(for: emma.id)?.borrowerName, "Marta")
     }
 
-    /// La fila y el detalle solo salen con el ajuste encendido; la cabecera, nunca.
-    func testLaFilaYElDetalleSoloSalenConSuAjusteEncendido() async {
+    /// Solo aporta el detalle y su ajuste, y el detalle solo con el ajuste
+    /// encendido. La fila, nunca: así prestar o devolver no redibuja el listado.
+    func testElDetalleSoloSaleConSuAjusteEncendido() async {
         let (config, clear) = makeConfig()
         defer { clear() }
         let registry = PluginRegistry()
@@ -50,27 +51,13 @@ final class LoansPluginTests: XCTestCase {
         let book = Book(title: "Dune")
         let library = LibraryContext(books: [book], addBook: { _, _ in nil })
 
-        XCTAssertTrue(registry.bookRowViews(for: book).isEmpty)
         XCTAssertTrue(registry.bookDetailViews(for: book).isEmpty)
         config.showLoans = true
 
-        XCTAssertEqual(registry.bookRowViews(for: book).map(\.id), ["O2 · Préstamos"])
         XCTAssertEqual(registry.bookDetailViews(for: book).map(\.id), ["O2 · Préstamos"])
+        XCTAssertTrue(registry.bookRowViews(for: book).isEmpty)
         XCTAssertTrue(registry.libraryHeaderViews(library: library).isEmpty)
         XCTAssertEqual(registry.settingsViews().map(\.id), ["O2 · Préstamos"])
-    }
-
-    /// En la fila: a quién está prestado y, si ya pasó el día de devolución, que ha vencido.
-    func testTextoDeLaFilaDeUnLibroPrestado() async {
-        let now = Date()
-        let onTime = BookLoan(bookID: UUID(), borrowerName: "Ana", loanDate: now,
-                              dueDate: now.addingTimeInterval(3 * 86_400))
-        let late = BookLoan(bookID: UUID(), borrowerName: "Luis",
-                            loanDate: now.addingTimeInterval(-10 * 86_400),
-                            dueDate: now.addingTimeInterval(-2 * 86_400))
-
-        XCTAssertEqual(LoansPlugin.rowText(for: onTime, at: now), "Prestado a Ana")
-        XCTAssertEqual(LoansPlugin.rowText(for: late, at: now), "Prestado a Luis · ¡vencido!")
     }
 }
 #endif
