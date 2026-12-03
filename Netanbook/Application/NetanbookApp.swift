@@ -29,6 +29,9 @@ struct NetanbookApp: App {
 #if Prestamos
         PluginRegistry.shared.register(LoansPlugin(config: config))
 #endif
+#if ListaDeseos
+        PluginRegistry.shared.register(WishlistPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 

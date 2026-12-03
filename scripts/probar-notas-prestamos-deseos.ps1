@@ -1,16 +1,22 @@
-﻿# Prueba de interfaz en Windows de F2 (Notas y citas) y O2 (Préstamos).
-# Compila Netanbook con los traits Notas y Prestamos, lo arranca y comprueba en
-# el detalle de «Lazarillo de Tormes»:
-#   1. Ajustes muestra los interruptores de F2 y O2 (los activa si hace falta).
-#   2. F2: avisa si el texto está vacío; crea, edita y borra anotaciones.
+﻿# Prueba de interfaz en Windows de F2 (Notas y citas), O2 (Préstamos) y
+# O6 (Lista de deseos), las tres como plugins.
+# Compila Netanbook con los traits Notas, Prestamos y ListaDeseos, lo arranca y comprueba:
+#   1. Ajustes muestra los interruptores de F2, O2 y O6 (los de sus plugins).
+#   2. F2, en el detalle de «Lazarillo de Tormes»: avisa si el texto está vacío;
+#      crea, edita y borra anotaciones.
 #   3. O2: devuelve el préstamo de ejemplo (pasa al historial), avisa si falta
 #      el nombre y presta el libro a otra persona con fecha de devolución.
 #   4. Al reiniciar la app se conservan la nota, el préstamo y el historial.
 #   5. Al eliminar el libro se borran sus notas y sus préstamos de los JSON,
 #      y se conservan los de los demás libros.
-# Guarda las capturas en -Carpeta (por defecto shots/notas-prestamos).
+#   6. O6, en la cabecera del listado: avisa si falta el título, si el libro ya
+#      está en la lista o en la biblioteca; apunta un libro; «¡Lo tengo!» lo pasa
+#      a la biblioteca como pendiente y su detalle dice desde cuándo se quería;
+#      «Quitar» lo saca de la lista. Al reiniciar se conserva todo y, al eliminar
+#      el libro conseguido, se borra su marca del JSON de O6.
+# Guarda las capturas en -Carpeta (por defecto shots/notas-prestamos-deseos).
 #
-#   powershell -ExecutionPolicy Bypass -File scripts/probar-notas-prestamos.ps1
+#   powershell -ExecutionPolicy Bypass -File scripts/probar-notas-prestamos-deseos.ps1
 #
 # Necesita el entorno de compilación de Swift; en Windows, el de Visual Studio
 # («x64 Native Tools Command Prompt for VS 2022»). Mueve el ratón y escribe en
@@ -19,25 +25,25 @@
 # Documentos\netanbook-*.json al empezar y los devuelve a su sitio al terminar.
 # Los interruptores de Ajustes los deja como estaban, aunque la prueba falle.
 # Los botones de SwiftUI se dibujan sin texto (SwiftUID2DSurface): se pulsan
-# por su posición, en la fila de un texto o debajo de un campo.
+# por su posición, en la fila de un texto o junto a un campo.
 param(
-    [string]$Carpeta = "shots/notas-prestamos",
+    [string]$Carpeta = "shots/notas-prestamos-deseos",
     [string]$ScratchPath = ""
 )
 $ErrorActionPreference = "Stop"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 Set-Location (Join-Path $PSScriptRoot "..")
 # En la CI de GitHub, el error aparece también como anotación del workflow.
-trap { Write-Host "::error title=probar-notas-prestamos.ps1::$_"; break }
+trap { Write-Host "::error title=probar-notas-prestamos-deseos.ps1::$_"; break }
 . "$PSScriptRoot/ui.ps1"
 
-$opciones = @("--traits", "Notas,Prestamos")
+$opciones = @("--traits", "Notas,Prestamos,ListaDeseos")
 if ($ScratchPath) { $opciones += @("--scratch-path", $ScratchPath) }
 $ErrorActionPreference = "Continue"
 swift build --product Netanbook @opciones 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 3
 $codigo = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
-if ($codigo -ne 0) { throw "No compila Netanbook con Notas y Prestamos" }
+if ($codigo -ne 0) { throw "No compila Netanbook con Notas, Prestamos y ListaDeseos" }
 $bin = (swift build --product Netanbook @opciones --show-bin-path | Select-Object -Last 1).Trim()
 $exe = "$bin\Netanbook.exe"
 
@@ -46,12 +52,14 @@ $idLibro = "0B1C2D3E-0003-4000-8000-000000000003"   # Book.SampleID.lazarillo
 # Los textos con tildes se buscan con comodines (?), como "P?gina *" en probar-interfaz.ps1.
 $ajusteNotas = "Mostrar notas y citas"
 $ajustePrestamos = "Mostrar pr?stamos"
+$ajusteDeseos = "Mostrar lista de deseos"
 
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
 public static class WinMsg {
     [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
 }
 "@
 
@@ -158,13 +166,31 @@ function Comprobar-Ocupa-Todo([string]$momento) {
     }
 }
 
-# Ningún control visible del detalle se superpone a otro. SwiftOpenUI no
-# recoloca las secciones de abajo cuando una crece por un estado local; esta
-# comprobación lo detecta en vez de dejar que un clic caiga en otro control.
+# Parte visible de un control: su rectángulo recortado por las áreas
+# desplazables (ScrollView) que lo contienen, como al pintarlo. Lo que queda
+# fuera de un área desplazable (por ejemplo, el tercer deseo de la lista) no se ve.
+function Rect-Visible([IntPtr]$h) {
+    $r = New-Object RECT; [Win]::GetWindowRect($h, [ref]$r) | Out-Null
+    $x1 = $r.Left; $y1 = $r.Top; $x2 = $r.Right; $y2 = $r.Bottom
+    $p = [WinMsg]::GetParent($h)
+    while ($p -ne [IntPtr]::Zero -and $p -ne $w) {
+        if ([Win]::Cls($p) -eq "SwiftUIScrollView") {
+            $s = New-Object RECT; [Win]::GetWindowRect($p, [ref]$s) | Out-Null
+            $x1 = [Math]::Max($x1, $s.Left); $y1 = [Math]::Max($y1, $s.Top)
+            $x2 = [Math]::Min($x2, $s.Right); $y2 = [Math]::Min($y2, $s.Bottom)
+        }
+        $p = [WinMsg]::GetParent($p)
+    }
+    [pscustomobject]@{ Class = [Win]::Cls($h); Text = [Win]::Text($h); X = $x1; Y = $y1; W = $x2 - $x1; H = $y2 - $y1 }
+}
+
+# Ningún control visible se superpone a otro. SwiftOpenUI no recoloca las
+# secciones de abajo cuando una crece por un estado local; esta comprobación lo
+# detecta en vez de dejar que un clic caiga en otro control.
 function Comprobar-Sin-Solapes([string]$momento) {
     $zona = Get-Controls $w | Where-Object { $_.Class -eq "SwiftUINavContainer" } | Select-Object -First 1
     if (-not $zona) { return }
-    $hojas = @(Get-Controls $w | Where-Object {
+    $hojas = @([Win]::Children($w) | Where-Object { [Win]::IsWindowVisible($_) } | ForEach-Object { Rect-Visible $_ } | Where-Object {
         $_.Class -in @("Static", "Edit", "Button", "SwiftUID2DSurface", "SwiftUIDropdownTrigger") -and
         $_.W -gt 0 -and $_.H -gt 0 -and $_.X -ge $zona.X -and $_.Y -ge $zona.Y -and
         $_.X + $_.W -le $zona.X + $zona.W + 1 -and $_.Y + $_.H -le $zona.Y + $zona.H + 1 })
@@ -187,9 +213,10 @@ function Pulsar([string]$patron) {
     Click-Dentro $c
 }
 
-# Campos de texto del detalle, de arriba abajo: 0 título, 1 texto de la nota,
-# 2 página, 3 persona y 4 días de préstamo (las secciones tienen siempre las
-# mismas filas, así que siempre hay 5).
+# Campos de texto visibles, de arriba abajo. En el detalle: 0 título, 1 texto
+# de la nota, 2 página, 3 persona y 4 días de préstamo (las secciones tienen
+# siempre las mismas filas, así que siempre hay 5). En el listado con O6: 0 el
+# libro que se quiere y 1 su autor.
 function Escribir-En([int]$indice, [string]$texto, [int]$esperados) {
     $campos = @(Get-Controls $w | Where-Object { $_.Class -eq "Edit" } | Sort-Object Y, X)
     if ($campos.Count -ne $esperados) {
@@ -199,8 +226,11 @@ function Escribir-En([int]$indice, [string]$texto, [int]$esperados) {
     Click-Dentro $campos[$indice]
     Send-Text $texto
 }
+# Vacía un campo: selecciona desde el final hasta el principio y lo borra.
+function Vaciar-Campo([int]$indice, [int]$esperados) { Escribir-En $indice "{END}+{HOME}{DEL}" $esperados }
+function Textos-De-Campos { @(Get-Controls $w | Where-Object { $_.Class -eq "Edit" } | Sort-Object Y, X | ForEach-Object { $_.Text }) }
 
-function Abrir-Libro { if (-not (Click-Text $w $libro)) { throw "No está la fila de $libro" } }
+function Abrir-Libro([string]$titulo = $libro) { if (-not (Click-Text $w $titulo)) { throw "No está la fila de $titulo" } }
 # Las secciones se reconocen por su cabecera, que sí es un texto de Windows.
 function Ver-Notas { (Count-Text $w "Notas y citas") -gt 0 }
 function Ver-Prestamos { (Count-Like $w "Pr?stamo") -gt 0 }
@@ -213,6 +243,12 @@ function Leer-Json([string]$nombre) {
     # solo objeto: ForEach-Object la separa en elementos.
     Get-Content $ruta -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ }
 }
+# El fichero de O6 es un objeto con dos listas: deseos (items) y cumplidos (fulfilled).
+function Leer-Deseos {
+    $ruta = Join-Path $documentos "netanbook-deseos.json"
+    if (-not (Test-Path $ruta)) { throw "No se ha guardado netanbook-deseos.json" }
+    Get-Content $ruta -Raw -Encoding UTF8 | ConvertFrom-Json
+}
 
 # Apartar los datos guardados (se devuelven al terminar) para empezar con los de ejemplo.
 $documentos = [Environment]::GetFolderPath("MyDocuments")
@@ -222,21 +258,22 @@ Get-ChildItem $documentos -Filter "netanbook-*.json" -ErrorAction SilentlyContin
 $app = $null
 $inicial = @{}
 try {
-    # 1. Ajustes: están los interruptores de F2 y O2; se activan para la prueba
-    #    y al terminar se dejan como estaban.
+    # 1. Ajustes: están los interruptores de F2, O2 y O6. Para las partes 2 a 5,
+    #    F2 y O2 encendidos y O6 apagado; al terminar se dejan como estaban.
     $app = Start-App $exe "np-1"
     $w = Get-AppWindow $app.Id
     Write-Host "Ventana: $([Win]::Text($w))"
     Ir-A "Ajustes"
     Snap $w $Carpeta "np-1-ajustes"
-    $inicial[$ajusteNotas] = Esta-Marcado $ajusteNotas
-    $inicial[$ajustePrestamos] = Esta-Marcado $ajustePrestamos
-    Write-Host "Ajustes al empezar: notas=$($inicial[$ajusteNotas]) prestamos=$($inicial[$ajustePrestamos])"
+    foreach ($ajuste in @($ajusteNotas, $ajustePrestamos, $ajusteDeseos)) { $inicial[$ajuste] = Esta-Marcado $ajuste }
+    Write-Host "Ajustes al empezar: notas=$($inicial[$ajusteNotas]) prestamos=$($inicial[$ajustePrestamos]) deseos=$($inicial[$ajusteDeseos])"
     Poner-Interruptor $ajusteNotas $true
     Poner-Interruptor $ajustePrestamos $true
+    Poner-Interruptor $ajusteDeseos $false
 
     Ir-A "Libros"
     Comprobar-Ocupa-Todo "listado tras volver de Ajustes"
+    Comprobar ((Count-Like $w "Lista de deseos*") -eq 0) "Con su ajuste apagado no debería verse la lista de deseos"
     Abrir-Libro
     Comprobar-Ocupa-Todo "detalle tras volver de Ajustes"
     Snap $w $Carpeta "np-2-detalle-inicial"
@@ -319,11 +356,93 @@ try {
     Comprobar ($notas.Count -eq 2) "Deberían quedar las 2 notas de ejemplo de otros libros y hay $($notas.Count)"
     Comprobar ($prestamos.Count -eq 1) "Debería quedar 1 préstamo de ejemplo de otro libro y hay $($prestamos.Count)"
 
+    # 6. O6: la lista de deseos sale en la cabecera del listado al encender su ajuste.
+    Ir-A "Ajustes"
+    Poner-Interruptor $ajusteDeseos $true
+    Ir-A "Libros"
+    Comprobar-Ocupa-Todo "listado con la lista de deseos"
+    Snap $w $Carpeta "np-10-lista-deseos"
+    Comprobar-Sin-Solapes "np-10-lista-deseos"
+    Comprobar ((Count-Text $w "Lista de deseos (2)") -eq 1) "No se ve la lista de deseos con los 2 deseos de ejemplo"
+    Comprobar ((Count-Like $w "Rayuela ? Julio Cort?zar") -eq 1) "No se ve el deseo de ejemplo «Rayuela»"
+
+    #    Avisos: sin título, un libro que ya está en la biblioteca y uno que ya está en la lista.
+    Pulsar-Junto-A-Campo 1 0                                   # «Apuntar» sin título
+    Comprobar ((Count-Like $w "Escribe el t?tulo del libro que quieres") -eq 1) "No avisa de que falta el título"
+    Escribir-En 0 "cien anos de soledad" 2
+    Pulsar-Junto-A-Campo 1 0                                   # «Apuntar»
+    Comprobar ((Count-Like $w "Ese libro ya est? en tu biblioteca") -eq 1) "No avisa de que el libro ya está en la biblioteca"
+    Comprobar ((Textos-De-Campos)[0] -eq "cien anos de soledad") "Si no se apunta, el título escrito debería quedarse"
+    Vaciar-Campo 0 2
+    Escribir-En 0 "rayuela" 2
+    Pulsar-Junto-A-Campo 1 0                                   # «Apuntar»
+    Comprobar ((Count-Like $w "Ese libro ya est? en tu lista de deseos") -eq 1) "No avisa de que el libro ya está en la lista"
+    Vaciar-Campo 0 2
+    Comprobar-Sin-Solapes "avisos de la lista de deseos"
+
+    #    Apuntar un libro: sale en la lista y el formulario se vacía.
+    Escribir-En 0 "Dune" 2
+    Escribir-En 1 "Frank Herbert" 2
+    Pulsar-Junto-A-Campo 1 0                                   # «Apuntar»
+    Snap $w $Carpeta "np-11-deseo-apuntado"
+    Comprobar-Sin-Solapes "np-11-deseo-apuntado"
+    Comprobar ((Count-Like $w "Dune ? Frank Herbert") -eq 1) "No aparece el deseo apuntado"
+    Comprobar ((Count-Text $w "Lista de deseos (3)") -eq 1) "La cabecera no cuenta 3 deseos"
+    Comprobar ((Count-Like $w "?Dune? est? en tu lista de deseos") -eq 1) "No confirma que se ha apuntado"
+    Comprobar (@(Textos-De-Campos | Where-Object { $_ -ne "" }).Count -eq 0) "Tras apuntar, el formulario debería quedar vacío"
+
+    #    «¡Lo tengo!»: el deseo pasa a la biblioteca como pendiente.
+    Pulsar-En-Fila "Rayuela ? Julio Cort?zar" 0             # «¡Lo tengo!»
+    Snap $w $Carpeta "np-12-lo-tengo"
+    Comprobar-Sin-Solapes "np-12-lo-tengo"
+    Comprobar ((Count-Like $w "Rayuela ? Julio Cort?zar") -eq 0) "«Rayuela» sigue en la lista de deseos"
+    Comprobar ((Count-Text $w "Rayuela") -eq 1) "«Rayuela» no aparece en la biblioteca"
+    Comprobar ((Count-Text $w "Lista de deseos (2)") -eq 1) "La cabecera no cuenta 2 deseos"
+    Comprobar ((Count-Like $w "?Rayuela? ha pasado a tu biblioteca como pendiente") -eq 1) "No confirma el paso a la biblioteca"
+    $pendiente = Get-Controls $w | Where-Object { $_.Text -eq "Pendiente" } | Select-Object -First 1
+    $leyendo = Get-Controls $w | Where-Object { $_.Text -eq "Leyendo" } | Select-Object -First 1
+    $fila = Get-Controls $w | Where-Object { $_.Text -eq "Rayuela" } | Select-Object -First 1
+    Comprobar ($fila.Y -gt $pendiente.Y -and $fila.Y -lt $leyendo.Y) "«Rayuela» no está entre los libros pendientes"
+
+    #    Su detalle dice desde cuándo se quería y cuándo se consiguió.
+    Abrir-Libro "Rayuela"
+    Snap $w $Carpeta "np-13-detalle-deseo-cumplido"
+    Comprobar-Sin-Solapes "np-13-detalle-deseo-cumplido"
+    Comprobar ((Count-Like $w "De tu lista de deseos: lo quer?as desde el * y lo conseguiste el *") -eq 1) "El detalle no dice que el libro salió de la lista de deseos"
+    Comprobar-Visible "De tu lista de deseos: *"
+    Comprobar (Click-Back $w) "No hay botón para volver al listado"
+
+    #    «Quitar»: el deseo sale de la lista sin pasar a la biblioteca.
+    Pulsar-En-Fila "La sombra del viento ? Carlos Ruiz Zaf?n" 1   # «Quitar»
+    Comprobar ((Count-Like $w "La sombra del viento*") -eq 0) "«La sombra del viento» sigue en la lista"
+    Comprobar ((Count-Text $w "Lista de deseos (1)") -eq 1) "La cabecera no cuenta 1 deseo"
+
+    #    Al reiniciar se conservan la lista y el libro conseguido; al eliminar el
+    #    libro se borra su marca de la lista de deseos y no el deseo pendiente.
+    Stop-Process -Id $app.Id -Force; Start-Sleep -Seconds 2
+    $app = Start-App $exe "np-3"
+    $w = Get-AppWindow $app.Id
+    Snap $w $Carpeta "np-14-deseos-tras-reiniciar"
+    Comprobar ((Count-Text $w "Lista de deseos (1)") -eq 1) "Tras reiniciar no se conserva la lista de deseos"
+    Comprobar ((Count-Like $w "Dune ? Frank Herbert") -eq 1) "Tras reiniciar no se conserva el deseo apuntado"
+    Comprobar ((Count-Text $w "Rayuela") -eq 1) "Tras reiniciar no está «Rayuela» en la biblioteca"
+    $idRayuela = @(Leer-Json "netanbook-libros.json" | Where-Object { $_.title -eq "Rayuela" })[0].id
+    $deseos = Leer-Deseos
+    Comprobar (@($deseos.fulfilled | Where-Object { $_.bookID -eq $idRayuela }).Count -eq 1) "El JSON de O6 no apunta que «Rayuela» salió de la lista"
+    Comprobar (Click-Text $w "Rayuela" -Right) "No está la fila de Rayuela"
+    Elegir-En-Menu "Eliminar libro"
+    Start-Sleep -Seconds 1
+    Snap $w $Carpeta "np-15-deseo-cumplido-eliminado"
+    Comprobar ((Count-Text $w "Rayuela") -eq 0) "«Rayuela» sigue en el listado"
+    $deseos = Leer-Deseos
+    Comprobar (@($deseos.fulfilled).Count -eq 0) "Queda la marca de la lista de deseos del libro borrado"
+    Comprobar (@($deseos.items | Where-Object { $_.title -eq "Dune" }).Count -eq 1) "Al borrar el libro se ha perdido el deseo pendiente"
+
     # Dejar los ajustes como estaban.
     Restaurar-Interruptores
     $inicial = @{}
-    Write-Host "::notice title=Interfaz (Notas y Préstamos)::Notas y préstamos se crean, editan, borran, se conservan al reiniciar y se borran con su libro"
-    Write-Host "Prueba de interfaz de F2 y O2 superada"
+    Write-Host "::notice title=Interfaz (Notas, Préstamos y Lista de deseos)::Notas, préstamos y deseos se crean, cambian, borran, se conservan al reiniciar y se borran con su libro"
+    Write-Host "Prueba de interfaz de F2, O2 y O6 superada"
 }
 finally {
     if ($app -and -not $app.HasExited) {
