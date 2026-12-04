@@ -9,7 +9,7 @@ Netanbook es una biblioteca personal de libros con seguimiento de lectura, const
 | Integrante | Feature común | Original 1 | Original 2 |
 |---|---|---|---|
 | Maria Camila Soto Zapata | F1 · Progreso y F5 · Estadísticas | O1 · Sesiones de lectura | O5 · Recordatorio de lectura *(en desarrollo)* |
-| Marcos Sánchez García | F2 · Notas y citas | O2 · Préstamos | O6 · Lista de deseos *(en desarrollo)* |
+| Marcos Sánchez García | F2 · Notas y citas | O2 · Préstamos | O6 · Lista de deseos |
 | Javier Zúñiga Carmona | F3 · Categorías | O3 · Alta por ISBN | O7 · Exportar e importar CSV *(en desarrollo)* |
 | Daniel Arévalo Almendros | F4 · Valoraciones y reseñas | O4 · Objetivo anual | O8 · Formato del libro *(en desarrollo)* |
 
@@ -19,7 +19,7 @@ El modelo de características y sus restricciones están en [docs/sesion-3.md](d
 
 - **Core (obligatorio):** libros con identificador, título no vacío, autor opcional y estado de lectura (Pendiente, Leyendo, Terminado). Se pueden añadir, consultar, editar, cambiar de estado y eliminar. Se guardan en local (JSON).
 - **Comunes (opcionales):** F1 Progreso, F2 Notas y citas, F3 Categorías, F4 Valoraciones y reseñas, F5 Estadísticas.
-- **Originales (opcionales):** O1 Sesiones de lectura (**requiere F1**), O2 Préstamos, O3 Alta por ISBN, O4 Objetivo anual.
+- **Originales (opcionales):** O1 Sesiones de lectura (**requiere F1**), O2 Préstamos, O3 Alta por ISBN, O4 Objetivo anual, O6 Lista de deseos.
 
 Cada característica se activa en dos momentos:
 
@@ -37,6 +37,7 @@ Cada característica se activa en dos momentos:
 | O2 Préstamos | `Prestamos` | Netanbook Prestamos |
 | O3 Alta por ISBN | `AltaISBN` (usa la red) | Netanbook AltaISBN |
 | O4 Objetivo anual | `ObjetivoAnual` | — |
+| O6 Lista de deseos | `ListaDeseos` | Netanbook ListaDeseos |
 
 ## Ejecutar
 
@@ -54,7 +55,8 @@ Ejemplos de productos:
 swift run Netanbook                                   # Base: solo el Core
 swift run Netanbook --traits Progreso                 # Core + F1
 swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas    # Común: Core + F1–F5
-swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual   # Completo
+swift run Netanbook --traits Notas,Prestamos,ListaDeseos   # Core + F2, O2 y O6 (plugins de Marcos)
+swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos   # Completo
 ```
 
 > **Windows:** si la ruta del proyecto tiene tildes o espacios y `swift build` falla con `I/O error (code: 514)`, compila con la carpeta de compilación en otra ruta:
@@ -64,8 +66,10 @@ swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas
 
 Las pruebas de los ViewModels usan almacenamiento en memoria (`MockBookStorageProvider` y los Mock de cada característica):
 
-                    # Core
-swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual   # todo
+```sh
+swift test                                              # Core
+swift test --traits Notas,Prestamos,ListaDeseos         # F2, O2 y O6
+swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos   # todo
 ```
 
 ## Estructura
@@ -105,4 +109,6 @@ Cada característica guarda sus datos en su propio fichero JSON, fuera de `Book`
 | 4 | [Productos y feature flags](docs/sesion-4.md) · [versión de Marcos](docs/sesion-4/Sesion4_Netanbook_Productos.md) |
 | 5 | [Navegación y detalle del libro](docs/sesion-5/Sesion5_Netanbook_Navegacion.md) |
 | 6 | [Persistencia, Ajustes y tema](docs/sesion-6/Sesion6_Netanbook_Persistencia.md) |
-| — | [Notas de parche](docs/notas-de-parche/Notas_de_parche.md) |
+| — | [Notas de parche](docs/notas-de-parche/Notas_de_parche.md) · [F2 y O2 como plugins, y O6](docs/notas-de-parche/Notas_de_parche_plugins_y_O6.md) |
+| 8 | [Cómo pasar una feature a plugin (y qué tener en cuenta en Windows)](docs/plugins/como-migrar-una-feature.md) |
+| Presentación | [Bloque individual de Marcos: O2 y O6](docs/presentacion/Marcos_bloque_individual.md) |

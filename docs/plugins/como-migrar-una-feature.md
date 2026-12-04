@@ -1,6 +1,6 @@
 # Cómo pasar una feature a plugin
 
-El sistema de plugins está en `Netanbook/Infrastructure/Plugins/`. **F5 Estadísticas** ya está migrada y sirve de ejemplo (`Features/Estadisticas/StatisticsPlugin.swift`). El diagrama de clases está en `docs/sesion-8/diagramas/sistema-plugins.puml`.
+El sistema de plugins está en `Netanbook/Infrastructure/Plugins/`. **F5 Estadísticas** ya está migrada y sirve de ejemplo (`Features/Estadisticas/StatisticsPlugin.swift`). También son plugins **F2 Notas y citas** (`NotesPlugin`), **O2 Préstamos** (`LoansPlugin`) y **O6 Lista de deseos** (`WishlistPlugin`, con formulario en la cabecera). El diagrama de clases está en `docs/sesion-8/diagramas/sistema-plugins.puml`.
 
 ## Qué protocolo cumple tu plugin
 
@@ -93,7 +93,24 @@ Solo implementas los que usas. Los demás quedan vacíos y no aparecen en pantal
 
 **Para no pisarnos:** migrad de uno en uno y haced `git pull` antes de empezar. Todos tocamos `BookListView.swift`, `BookDetailView.swift` y `SettingsView.swift`, aunque cada uno solo quita sus bloques.
 
-## En Windows
+## En Windows: vistas con y sin estado
+
+SwiftOpenUI (Win32) trata distinto una vista **con estado** (`@State`, un objeto `@Observable` guardado como propiedad o `@Environment(Clase.self)`) y una **sin estado**:
+
+| | Con estado | Sin estado |
+|---|---|---|
+| Se redibuja | sola, cuando cambia lo que lee | con la vista que la contiene |
+| Se monta | aparte, después de su contenedor | con su contenedor |
+
+De ahí salen tres reglas, comprobadas con `scripts/probar-notas-prestamos-deseos.ps1`:
+
+1. **Cabecera del listado: sin estado.** La lista se dibuja dentro de su propio seguimiento de cambios y no deja sitio a una vista con estado: sale con alto 0, encima de los libros. Si tu cabecera tiene un formulario, guárdalo en un objeto aparte y pasa a la vista enlaces (`Binding`) y closures, no el objeto. Ejemplo: `WishlistForm` y `WishlistView` (O6). Lo que se escribe, mejor con `@ObservationIgnored`: así no se redibuja la lista con cada tecla.
+2. **Detalle del libro: con estado.** El detalle se dibuja al abrirlo, fuera del seguimiento de cambios: una sección sin estado no se enteraría de sus propios cambios. Las secciones de F2 y O2 conservan su `@State`.
+3. **La fila no debe depender de datos que cambian en el detalle.** Si la fila lee esos datos, cada cambio redibuja el listado con el detalle abierto, y SwiftOpenUI vuelve a montar las secciones con estado del detalle sin pintarlas. Por eso O2 no pone «Prestado a…» en la fila.
+
+Lo mismo pasa al editar el título o el estado con el detalle abierto: el listado se redibuja y en Windows las secciones con estado (F1, O1, F2, F3, F4, O2…) dejan de verse hasta volver a abrir el libro. Ya pasaba en `main` antes de los plugins: es de SwiftOpenUI, no de nuestro código.
+
+## En Windows: carpeta de compilación
 
 Si `swift build` da `I/O error (code: 514)` en `.build`, compila con la carpeta de compilación en otro sitio, sin tildes:
 

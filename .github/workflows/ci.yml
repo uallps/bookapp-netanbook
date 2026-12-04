@@ -2,7 +2,8 @@ name: CI
 
 # Compila los dos productos de Netanbook en los tres sistemas:
 # - macOS: los schemes del proyecto de Xcode (Netanbook, Netanbook Progreso,
-#   Netanbook Notas, Netanbook Categorias y Netanbook Prestamos).
+#   Netanbook Notas, Netanbook Categorias, Netanbook Prestamos, Netanbook AltaISBN
+#   y Netanbook ListaDeseos).
 # - Linux y Windows (Swift 6.3): Package.swift sin traits y con --traits Progreso,
 #   comprobación de que el código de F1 solo está en el ejecutable compilado con
 #   Progreso y arranque de los dos productos.
@@ -10,9 +11,10 @@ name: CI
 #   edita un libro, cambia los Ajustes, reinicia la app y comprueba que todo se
 #   conserva. Al lanzar el workflow a mano, o si el mensaje del commit contiene
 #   [capturas], sube las capturas a docs/sesion-N/capturas.
-# - Windows prueba también la interfaz de F2 y O2 (scripts/probar-notas-prestamos.ps1):
-#   crea, edita y borra notas, devuelve y presta un libro, reinicia la app y borra el
-#   libro. Es informativa (continue-on-error) hasta que pase varias veces en la CI.
+# - Windows prueba también la interfaz de F2, O2 y O6 como plugins
+#   (scripts/probar-notas-prestamos-deseos.ps1): crea, edita y borra notas, devuelve y
+#   presta un libro, apunta deseos y pasa uno a la biblioteca, reinicia la app y borra
+#   los libros. Es informativa (continue-on-error) hasta que pase varias veces en la CI.
 # - Linux ejecuta además las pruebas del ViewModel con MockBookStorageProvider (swift test).
 # - Linux compila además F2, F3 y O2 (--traits Notas,Categorias,Prestamos) y pasa todas las pruebas
 #   con los traits Progreso, Notas, Categorias y Prestamos.
@@ -21,6 +23,8 @@ name: CI
 # - Linux compila además F1, F5 y O1 (--traits Estadisticas y --traits SesionesLectura,
 #   que activa Progreso), pasa sus pruebas y compila y prueba el producto completo
 #   con todos los traits a la vez.
+# - Linux compila además O6 (--traits ListaDeseos) y el producto con F2, O2 y O6
+#   (plugins NotesPlugin, LoansPlugin y WishlistPlugin), y pasa sus pruebas.
 # Los resultados de las comprobaciones salen como anotaciones en la página del workflow.
 on:
   push:
@@ -31,9 +35,9 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar los schemes del proyecto de Xcode (base, Progreso, Notas, Categorias, Prestamos y AltaISBN)
+      - name: Compilar los schemes del proyecto de Xcode (base, Progreso, Notas, Categorias, Prestamos, AltaISBN y ListaDeseos)
         run: |
-          for scheme in "Netanbook" "Netanbook Progreso" "Netanbook Notas" "Netanbook Categorias" "Netanbook Prestamos" "Netanbook AltaISBN"; do
+          for scheme in "Netanbook" "Netanbook Progreso" "Netanbook Notas" "Netanbook Categorias" "Netanbook Prestamos" "Netanbook AltaISBN" "Netanbook ListaDeseos"; do
             xcodebuild -project Netanbook.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -102,10 +106,15 @@ jobs:
         run: |
           swift build --product Netanbook --traits AltaISBN
           swift test --traits AltaISBN
+      - name: Compilar F2, O2 y O6 como plugins y pasar sus pruebas (traits Notas, Prestamos y ListaDeseos)
+        run: |
+          swift build --product Netanbook --traits ListaDeseos
+          swift build --product Netanbook --traits Notas,Prestamos,ListaDeseos
+          swift test --traits Notas,Prestamos,ListaDeseos
       - name: Compilar el producto completo y pasar todas las pruebas (todos los traits)
         run: |
-          swift build --product Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual
-          swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual
+          swift build --product Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos
+          swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -140,10 +149,10 @@ jobs:
         run: |
           ./scripts/probar-interfaz.ps1 -Variante base
           ./scripts/probar-interfaz.ps1 -Variante Progreso
-      - name: Probar la interfaz de F2 y O2 (notas y préstamos)
+      - name: Probar la interfaz de F2, O2 y O6 (notas, préstamos y lista de deseos)
         # Prueba nueva: no bloquea la CI hasta que haya pasado varias veces en la CI.
         continue-on-error: true
-        run: ./scripts/probar-notas-prestamos.ps1
+        run: ./scripts/probar-notas-prestamos-deseos.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

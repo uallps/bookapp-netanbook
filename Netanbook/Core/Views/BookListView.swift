@@ -13,10 +13,6 @@ struct BookListView: View {
     /// ViewModel de O1: independiente del listado, del libro y de F1.
     @State private var sessionsViewModel = ReadingSessionsViewModel()
 #endif
-#if Notas
-    /// ViewModel de F2: independiente del listado y del libro.
-    @State private var notesViewModel = BookNotesViewModel()
-#endif
 #if Categorias
     /// ViewModel de F3: independiente del listado y del libro.
     @State private var categoriesViewModel = BookCategoriesViewModel()
@@ -26,10 +22,6 @@ struct BookListView: View {
 #if Valoraciones
     /// ViewModel de F4: independiente del listado y del libro.
     @State private var reviewsViewModel = BookReviewsViewModel()
-#endif
-#if Prestamos
-    /// ViewModel de O2: independiente del listado y del libro.
-    @State private var loansViewModel = BookLoansViewModel()
 #endif
 #if ObjetivoAnual
     /// ViewModel de O4: independiente del listado y del libro.
@@ -139,11 +131,11 @@ struct BookListView: View {
         }
     }
 
-    /// Detalle del libro. Con F1, F2, F3, F4, O1, O2, O3 u O4 compiladas y su ajuste
+    /// Detalle del libro. Con F1, F3, F4, O1, O3 u O4 compiladas y su ajuste
     /// activado, le pasa closures (o datos, en O3) para leer y cambiar sus datos,
     /// igual que el enlace al libro: el detalle no conoce los ViewModels.
     private func detail(for book: Book) -> BookDetailView {
-#if Progreso || Notas || Categorias || Valoraciones || Prestamos || ObjetivoAnual || AltaISBN
+#if Progreso || Categorias || Valoraciones || ObjetivoAnual || AltaISBN
         var detail = BookDetailView(book: binding(for: book))
 #if AltaISBN
         if config.showISBN {
@@ -184,16 +176,6 @@ struct BookListView: View {
             )
         }
 #endif
-#if Notas
-        if config.showNotes {
-            detail.notes = NotesForBook(
-                notes: { notesViewModel.notes(for: book.id) },
-                add: { notesViewModel.addNote(bookID: book.id, kind: $0, text: $1, page: $2) },
-                update: { notesViewModel.updateNote(id: $0, kind: $1, text: $2, page: $3) },
-                remove: { notesViewModel.removeNote(id: $0) }
-            )
-        }
-#endif
 #if Categorias
         if config.showCategories {
             detail.categories = CategoriesForBook(
@@ -217,16 +199,6 @@ struct BookListView: View {
                 review: { reviewsViewModel.review(for: book.id) },
                 save: { reviewsViewModel.saveReview(bookID: book.id, rating: $0, text: $1) },
                 remove: { reviewsViewModel.removeReview(bookID: book.id) }
-            )
-        }
-#endif
-#if Prestamos
-        if config.showLoans {
-            detail.loans = LoansForBook(
-                openLoan: { loansViewModel.openLoan(for: book.id) },
-                history: { loansViewModel.history(for: book.id) },
-                lend: { loansViewModel.lend(bookID: book.id, to: $0, days: $1) },
-                markReturned: { loansViewModel.markReturned(id: $0) }
             )
         }
 #endif
@@ -308,7 +280,7 @@ struct BookListView: View {
 
     /// Borra el libro. El ViewModel avisa al registro y cada plugin de datos borra
     /// lo suyo. Las características que aún no son plugins se borran aquí
-    /// (F1, F2, F3, F4, O1, O2, O3 y O4): estas líneas desaparecen al migrarlas.
+    /// (F1, F3, F4, O1, O3 y O4): estas líneas desaparecen al migrarlas.
     private func removeBook(id: UUID) {
         viewModel.removeBook(id: id)
 #if Progreso
@@ -317,17 +289,11 @@ struct BookListView: View {
 #if SesionesLectura
         sessionsViewModel.removeSessions(bookID: id)
 #endif
-#if Notas
-        notesViewModel.removeNotes(bookID: id)
-#endif
 #if Categorias
         categoriesViewModel.removeAssignments(bookID: id)
 #endif
 #if Valoraciones
         reviewsViewModel.removeReview(bookID: id)
-#endif
-#if Prestamos
-        loansViewModel.removeLoans(bookID: id)
 #endif
 #if ObjetivoAnual
         annualGoalViewModel.clearCompletion(bookID: id)
