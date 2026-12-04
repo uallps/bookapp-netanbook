@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// Recibe un enlace (`@Binding`) al libro del listado: lo que se edita aquí
 /// cambia el libro del ViewModel, sin copias. La vista no conoce el ViewModel.
-/// Con F2, F3, F4, O2, O3 u O4 compiladas y su ajuste activado, añade su sección con
+/// Con F2, F4, O2 u O4 compiladas y su ajuste activado, añade su sección con
 /// lo que le pasa el listado: closures para leer los datos y para cambiarlos,
 /// nunca sus ViewModels. Cada sección lee sus datos en su propio `body` y se
 /// vuelve a dibujar sola cuando cambian.
@@ -16,10 +16,6 @@ struct BookDetailView: View {
 #if Notas
     /// F2 · Notas y citas; `nil` si su ajuste está apagado.
     var notes: NotesForBook? = nil
-#endif
-#if Categorias
-    /// F3 · Categorías; `nil` si su ajuste está apagado.
-    var categories: CategoriesForBook? = nil
 #endif
 #if Valoraciones
     /// F4 · Valoraciones y reseñas; `nil` si su ajuste está apagado.
@@ -33,11 +29,6 @@ struct BookDetailView: View {
     /// O4 · Objetivo anual; `nil` si su ajuste está apagado.
     var annualGoal: AnnualGoalForBook? = nil
 #endif
-#if AltaISBN
-    /// O3 · ISBN con el que se dio de alta el libro; `nil` si no tiene o si su
-    /// ajuste está apagado. Es un dato fijo: no hace falta una closure.
-    var isbn: String? = nil
-#endif
 
     var body: some View {
         Form {
@@ -49,17 +40,6 @@ struct BookDetailView: View {
             }
             Text("Autor: \(book.author ?? "Autor desconocido")")
                 .bookCaption()
-#if AltaISBN
-            if let isbn {
-                Text("ISBN: \(isbn)")
-                    .bookCaption()
-            }
-#endif
-#if Categorias
-            if let categories {
-                BookCategoriesView(data: categories)
-            }
-#endif
 #if Notas
             if let notes {
                 BookNotesView(data: notes)

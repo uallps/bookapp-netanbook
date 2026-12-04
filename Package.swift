@@ -26,10 +26,11 @@ let package = Package(
     //   swift run --traits Recordatorio Netanbook → con O5 (#if Recordatorio)
     //   swift run --traits Racha Netanbook → con O5 y su Racha y, por la restricción
     //     «Racha requires O1», también con O1 y F1 (#if Racha, #if SesionesLectura, #if Progreso)
-    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha.
+    //   swift run --traits ImportarExportar Netanbook → con O7 (#if ImportarExportar)
+    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar.
     // En Xcode, el mismo papel lo cumplen los targets «Netanbook Progreso»,
-    // «Netanbook Notas», «Netanbook Categorias», «Netanbook Prestamos» y
-    // «Netanbook AltaISBN».
+    // «Netanbook Notas», «Netanbook Categorias», «Netanbook Prestamos»,
+    // «Netanbook AltaISBN» y «Netanbook ImportarExportar».
     traits: [
         .trait(name: "Progreso", description: "F1 Progreso: páginas leídas de cada libro"),
         .trait(name: "Notas", description: "F2 Notas y citas: anotaciones de cada libro"),
@@ -53,6 +54,7 @@ let package = Package(
             description: "O5 Racha: días seguidos leyendo, calculados con las sesiones de O1 (requiere O1)",
             enabledTraits: ["Recordatorio", "SesionesLectura"]
         ),
+        .trait(name: "ImportarExportar", description: "O7 Exportar e importar CSV: de Netanbook y de Goodreads"),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),

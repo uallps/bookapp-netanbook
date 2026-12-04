@@ -1,6 +1,6 @@
 # Cómo pasar una feature a plugin
 
-El sistema de plugins está en `Netanbook/Infrastructure/Plugins/`. **F5 Estadísticas** ya está migrada y sirve de ejemplo (`Features/Estadisticas/StatisticsPlugin.swift`). El diagrama de clases está en `docs/sesion-8/diagramas/sistema-plugins.puml`.
+El sistema de plugins está en `Netanbook/Infrastructure/Plugins/`. **F5 Estadísticas** ya está migrada y sirve de ejemplo (`Features/Estadisticas/StatisticsPlugin.swift`). También son plugins **F3 Categorías** (`CategoriesPlugin`: datos, vistas y filtro), **O3 Alta por ISBN** (`ISBNAddPlugin`: datos y vistas) y **O7 Exportar e importar CSV** (`ImportExportPlugin`: solo vistas). El diagrama de clases está en `docs/sesion-8/diagramas/sistema-plugins.puml`.
 
 ## Qué protocolo cumple tu plugin
 
@@ -17,7 +17,7 @@ Un plugin puede cumplir varios: `final class NotesPlugin: DataPlugin, ViewPlugin
 
 | Hueco | Dónde sale | Recibe |
 |---|---|---|
-| `libraryHeaderView(library:)` | Encima de los libros del listado | `LibraryContext`: todos los libros y `addBook(título, autor)` |
+| `libraryHeaderView(library:)` | Encima de los libros del listado | `LibraryContext`: todos los libros, `addBook(título, autor)` y `addBooks(libros)` |
 | `bookRowView(for:)` | En la fila, bajo el autor | el `Book` |
 | `bookDetailView(for:)` | Al final del detalle | el `Book` |
 | `settingsView()` | En Ajustes (**obligatorio**: es tu interruptor) | — |

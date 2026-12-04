@@ -22,22 +22,16 @@ struct SettingsView: View {
 #if Notas
                 Toggle("Mostrar notas y citas", isOn: $config.showNotes)
 #endif
-#if Categorias
-                Toggle("Mostrar categorías", isOn: $config.showCategories)
-#endif
 #if Valoraciones
                 Toggle("Mostrar valoraciones y reseñas", isOn: $config.showReviews)
 #endif
 #if Prestamos
                 Toggle("Mostrar préstamos", isOn: $config.showLoans)
 #endif
-#if AltaISBN
-                Toggle("Mostrar alta por ISBN", isOn: $config.showISBN)
-#endif
 #if ObjetivoAnual
                 Toggle("Mostrar objetivo anual", isOn: $config.showAnnualGoal)
 #endif
-#if !(Notas || Categorias || Valoraciones || Prestamos || AltaISBN || ObjetivoAnual)
+#if !(Notas || Valoraciones || Prestamos || ObjetivoAnual)
                 // Sin características sin migrar: si tampoco hay plugins, es el producto base.
                 if pluginSettings.isEmpty {
                     Text("Este producto solo incluye el Core: no hay características que activar.")

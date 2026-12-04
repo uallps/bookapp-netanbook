@@ -57,6 +57,10 @@ struct LibraryContext {
     /// Da de alta un libro con título y autor. Devuelve su id, o `nil` si el
     /// título no es válido. Lo usan los plugins que añaden libros (O3).
     let addBook: (_ title: String, _ author: String?) -> UUID?
+    /// Da de alta varios libros a la vez, con su estado. Devuelve cuántos ha
+    /// añadido. Lo usan los plugins que importan libros (O7). Por defecto no
+    /// añade nada, para crear un contexto sin él en las pruebas.
+    var addBooks: (_ books: [Book]) -> Int = { _ in 0 }
 }
 
 /// Una vista aportada por un plugin, lista para un `ForEach`.

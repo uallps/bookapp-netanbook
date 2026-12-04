@@ -9,12 +9,6 @@ struct BookListView: View {
     /// ViewModel de F2: independiente del listado y del libro.
     @State private var notesViewModel = BookNotesViewModel()
 #endif
-#if Categorias
-    /// ViewModel de F3: independiente del listado y del libro.
-    @State private var categoriesViewModel = BookCategoriesViewModel()
-    /// Categoría por la que se filtra el listado; `nil` para ver todos los libros.
-    @State private var categoryFilter: UUID?
-#endif
 #if Valoraciones
     /// ViewModel de F4: independiente del listado y del libro.
     @State private var reviewsViewModel = BookReviewsViewModel()
@@ -27,10 +21,6 @@ struct BookListView: View {
     /// ViewModel de O4: independiente del listado y del libro.
     @State private var annualGoalViewModel = AnnualGoalViewModel()
 #endif
-#if AltaISBN
-    /// ViewModel de O3: independiente del listado; añade libros con una closure.
-    @State private var isbnViewModel = ISBNAddViewModel()
-#endif
 
     init(viewModel: BookListViewModel = BookListViewModel()) {
         _viewModel = State(wrappedValue: viewModel)
@@ -39,15 +29,6 @@ struct BookListView: View {
     var body: some View {
         NavigationStack {
             List {
-#if AltaISBN
-                if config.showISBN {
-                    ISBNAddView(
-                        model: isbnViewModel,
-                        existingBookIDs: { Set(viewModel.books.map(\.id)) },
-                        add: { viewModel.addBook(title: $0, author: $1)?.id }
-                    )
-                }
-#endif
                 // Cabecera de los plugins (por ejemplo, F5): el listado no sabe cuáles hay.
                 ForEach(PluginRegistry.shared.libraryHeaderViews(library: libraryContext)) { pluginView in
                     pluginView.view
@@ -59,15 +40,6 @@ struct BookListView: View {
                         targetBooks: annualGoalViewModel.targetBooks,
                         completedBooks: annualGoalViewModel.completedCount(validBookIDs: validIDs),
                         onChangeTarget: { annualGoalViewModel.setTargetBooks($0) }
-                    )
-                }
-#endif
-#if Categorias
-                if config.showCategories {
-                    CategoryFilterView(
-                        categories: categoriesViewModel.sortedCategories(),
-                        selected: activeCategoryFilter,
-                        select: { categoryFilter = $0 }
                     )
                 }
 #endif
@@ -92,32 +64,16 @@ struct BookListView: View {
     private var libraryContext: LibraryContext {
         LibraryContext(
             books: viewModel.books,
-            addBook: { viewModel.addBook(title: $0, author: $1)?.id }
+            addBook: { viewModel.addBook(title: $0, author: $1)?.id },
+            addBooks: { viewModel.addBooks($0) }
         )
     }
 
     /// Libros de un estado que se muestran: los que dejan pasar los filtros de
-    /// los plugins y, con F3 activada y una categoría elegida, solo los que la tienen.
+    /// los plugins (por ejemplo, la categoría elegida en F3).
     private func visibleBooks(with status: ReadingStatus) -> [Book] {
-        let books = viewModel.books(with: status).filter { PluginRegistry.shared.includes($0) }
-#if Categorias
-        if let categoryID = activeCategoryFilter {
-            let ids = categoriesViewModel.bookIDs(in: categoryID)
-            return books.filter { ids.contains($0.id) }
-        }
-#endif
-        return books
+        viewModel.books(with: status).filter { PluginRegistry.shared.includes($0) }
     }
-
-#if Categorias
-    /// El filtro solo cuenta con el ajuste de F3 activado y si la categoría
-    /// elegida sigue existiendo (se puede borrar desde el detalle).
-    private var activeCategoryFilter: UUID? {
-        guard config.showCategories, let categoryFilter,
-              categoriesViewModel.category(id: categoryFilter) != nil else { return nil }
-        return categoryFilter
-    }
-#endif
 
     /// Una fila: enlace al detalle del libro, con menú contextual para borrarlo.
     private func bookRow(book: Book) -> some View {
@@ -131,18 +87,13 @@ struct BookListView: View {
         }
     }
 
-    /// Detalle del libro. Con F2, F3, F4, O2, O3 u O4 compiladas y su ajuste
-    /// activado, le pasa closures (o datos, en O3) para leer y cambiar sus datos,
-    /// igual que el enlace al libro: el detalle no conoce los ViewModels.
-    /// (F1 y O1 ya son plugins: el detalle muestra sus vistas a través del registro.)
+    /// Detalle del libro. Con F2, F4, O2 u O4 compiladas y su ajuste activado, le
+    /// pasa closures para leer y cambiar sus datos, igual que el enlace al libro:
+    /// el detalle no conoce los ViewModels.
+    /// (F1, F3, O1 y O3 ya son plugins: el detalle muestra sus vistas a través del registro.)
     private func detail(for book: Book) -> BookDetailView {
-#if Notas || Categorias || Valoraciones || Prestamos || ObjetivoAnual || AltaISBN
+#if Notas || Valoraciones || Prestamos || ObjetivoAnual
         var detail = BookDetailView(book: binding(for: book))
-#if AltaISBN
-        if config.showISBN {
-            detail.isbn = isbnViewModel.isbn(for: book.id)
-        }
-#endif
 #if Notas
         if config.showNotes {
             detail.notes = NotesForBook(
@@ -150,23 +101,6 @@ struct BookListView: View {
                 add: { notesViewModel.addNote(bookID: book.id, kind: $0, text: $1, page: $2) },
                 update: { notesViewModel.updateNote(id: $0, kind: $1, text: $2, page: $3) },
                 remove: { notesViewModel.removeNote(id: $0) }
-            )
-        }
-#endif
-#if Categorias
-        if config.showCategories {
-            detail.categories = CategoriesForBook(
-                all: { categoriesViewModel.sortedCategories() },
-                isAssigned: { categoriesViewModel.isAssigned(bookID: book.id, categoryID: $0) },
-                setAssigned: { categoriesViewModel.setAssigned($1, bookID: book.id, categoryID: $0) },
-                nameExists: { categoriesViewModel.nameExists($0, excluding: $1) },
-                create: { name in
-                    guard let category = categoriesViewModel.addCategory(name: name) else { return false }
-                    categoriesViewModel.setAssigned(true, bookID: book.id, categoryID: category.id)
-                    return true
-                },
-                rename: { categoriesViewModel.renameCategory(id: $0, to: $1) },
-                remove: { categoriesViewModel.removeCategory(id: $0) }
             )
         }
 #endif
@@ -212,7 +146,7 @@ struct BookListView: View {
     /// Contenido de la fila: el libro y la acción del botón de estado como closure.
     /// (Lo que añaden los plugins, como el progreso de F1, lo pone la propia fila.)
     private func rowContent(for book: Book) -> BookRowView {
-        let row = BookRowView(
+        BookRowView(
             book: book,
             changeStatus: {
                 viewModel.advanceStatus(id: book.id)
@@ -223,16 +157,6 @@ struct BookListView: View {
 #endif
             }
         )
-#if Categorias
-        // Con F3 activada, la fila muestra también las categorías del libro.
-        var categorized = row
-        if config.showCategories {
-            categorized.categoryNames = categoriesViewModel.categories(for: book.id).map(\.name)
-        }
-        return categorized
-#else
-        return row
-#endif
     }
 
     /// Un enlace (`Binding`) para que el detalle edite el libro.
@@ -250,14 +174,11 @@ struct BookListView: View {
 
     /// Borra el libro. El ViewModel avisa al registro y cada plugin de datos borra
     /// lo suyo. Las características que aún no son plugins se borran aquí
-    /// (F2, F3, F4, O2, O3 y O4): estas líneas desaparecen al migrarlas.
+    /// (F2, F4, O2 y O4): estas líneas desaparecen al migrarlas.
     private func removeBook(id: UUID) {
         viewModel.removeBook(id: id)
 #if Notas
         notesViewModel.removeNotes(bookID: id)
-#endif
-#if Categorias
-        categoriesViewModel.removeAssignments(bookID: id)
 #endif
 #if Valoraciones
         reviewsViewModel.removeReview(bookID: id)
@@ -267,9 +188,6 @@ struct BookListView: View {
 #endif
 #if ObjetivoAnual
         annualGoalViewModel.clearCompletion(bookID: id)
-#endif
-#if AltaISBN
-        isbnViewModel.removeISBN(bookID: id)
 #endif
     }
 }

@@ -16,6 +16,9 @@ final class BookCategoriesViewModel {
     /// categoría que no existe.
     private(set) var assignments: [BookCategoryAssignment] = []
 
+    /// Categoría elegida para filtrar el listado. No se guarda en el fichero.
+    private var filterID: UUID?
+
     @ObservationIgnored private let storage: BookCategoriesStorage
 
     /// Carga las categorías guardadas. Si aún no hay nada guardado, empieza con
@@ -60,7 +63,14 @@ final class BookCategoriesViewModel {
         assignments.contains(BookCategoryAssignment(bookID: bookID, categoryID: categoryID))
     }
 
-    /// Libros que tienen asignada la categoría (para filtrar el listado).
+    /// Categoría por la que se filtra el listado; `nil` para ver todos los
+    /// libros. Si la elegida se ha borrado, deja de contar.
+    var activeFilterID: UUID? {
+        guard let filterID, category(id: filterID) != nil else { return nil }
+        return filterID
+    }
+
+    /// Libros que tienen asignada la categoría.
     func bookIDs(in categoryID: UUID) -> Set<UUID> {
         Set(assignments.filter { $0.categoryID == categoryID }.map(\.bookID))
     }
@@ -70,6 +80,13 @@ final class BookCategoriesViewModel {
     func nameExists(_ name: String, excluding id: UUID? = nil) -> Bool {
         let wanted = BookCategory.comparableName(name)
         return categories.contains { $0.id != id && BookCategory.comparableName($0.name) == wanted }
+    }
+
+    // MARK: - Filtro
+
+    /// Elige la categoría por la que se filtra el listado (`nil`: todas).
+    func selectFilter(_ categoryID: UUID?) {
+        filterID = categoryID
     }
 
     // MARK: - Categorías
@@ -117,6 +134,14 @@ final class BookCategoriesViewModel {
             assignments.removeAll { $0 == assignment }
         }
         save()
+    }
+
+    /// Crea una categoría y se la asigna al libro. Devuelve `false` si el nombre
+    /// está vacío o ya existe.
+    func createAndAssign(name: String, bookID: UUID) -> Bool {
+        guard let category = addCategory(name: name) else { return false }
+        setAssigned(true, bookID: bookID, categoryID: category.id)
+        return true
     }
 
     /// Quita todas las asignaciones de un libro (cuando el libro se elimina del
