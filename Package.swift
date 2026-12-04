@@ -23,11 +23,15 @@ let package = Package(
     //   swift run --traits SesionesLectura Netanbook → con O1 y, por la restricción
     //     «O1 requires F1», también con F1 (#if SesionesLectura, #if Progreso)
     //   swift run --traits AltaISBN Netanbook → con O3 (#if AltaISBN); usa la red
+    //   swift run --traits Recordatorio Netanbook → con O5 (#if Recordatorio)
+    //   swift run --traits Racha Netanbook → con O5 y su Racha y, por la restricción
+    //     «Racha requires O1», también con O1 y F1 (#if Racha, #if SesionesLectura, #if Progreso)
     //   swift run --traits ListaDeseos Netanbook → con O6 (#if ListaDeseos)
-    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos.
+    //   swift run --traits ImportarExportar Netanbook → con O7 (#if ImportarExportar)
+    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar,ListaDeseos.
     // En Xcode, el mismo papel lo cumplen los targets «Netanbook Progreso»,
     // «Netanbook Notas», «Netanbook Categorias», «Netanbook Prestamos»,
-    // «Netanbook AltaISBN» y «Netanbook ListaDeseos».
+    // «Netanbook AltaISBN», «Netanbook ImportarExportar» y «Netanbook ListaDeseos».
     traits: [
         .trait(name: "Progreso", description: "F1 Progreso: páginas leídas de cada libro"),
         .trait(name: "Notas", description: "F2 Notas y citas: anotaciones de cada libro"),
@@ -43,7 +47,16 @@ let package = Package(
         .trait(name: "Prestamos", description: "O2 Préstamos: a quién se ha prestado cada libro"),
         .trait(name: "AltaISBN", description: "O3 Alta por ISBN: rellenar título y autor desde Open Library"),
         .trait(name: "ObjetivoAnual", description: "O4 Objetivo anual: meta de libros al año y fecha de finalización"),
+        .trait(name: "Recordatorio", description: "O5 Recordatorio de lectura: aviso diario «Hoy toca leer» a la hora elegida"),
+        // Racha es hija de O5 y requires O1: activar Racha activa también
+        // Recordatorio y SesionesLectura (y esta, a su vez, Progreso).
+        .trait(
+            name: "Racha",
+            description: "O5 Racha: días seguidos leyendo, calculados con las sesiones de O1 (requiere O1)",
+            enabledTraits: ["Recordatorio", "SesionesLectura"]
+        ),
         .trait(name: "ListaDeseos", description: "O6 Lista de deseos: libros que se quieren conseguir y que pasan a la biblioteca al tenerlos"),
+        .trait(name: "ImportarExportar", description: "O7 Exportar e importar CSV: de Netanbook y de Goodreads"),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),

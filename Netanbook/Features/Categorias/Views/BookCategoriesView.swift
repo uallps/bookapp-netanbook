@@ -3,8 +3,8 @@ import Foundation
 import SwiftUI
 
 /// Lo que el detalle de un libro necesita de F3, sin conocer su ViewModel: cómo
-/// leer las categorías y las acciones sobre ellas, como closures. Lo crea el
-/// listado, igual que el enlace `book` del detalle.
+/// leer las categorías y las acciones sobre ellas, como closures. Lo crea
+/// `CategoriesPlugin`.
 struct CategoriesForBook {
     /// Todas las categorías, por orden alfabético.
     let all: () -> [BookCategory]

@@ -8,9 +8,9 @@ Netanbook es una biblioteca personal de libros con seguimiento de lectura, const
 
 | Integrante | Feature común | Original 1 | Original 2 |
 |---|---|---|---|
-| Maria Camila Soto Zapata | F1 · Progreso y F5 · Estadísticas | O1 · Sesiones de lectura | O5 · Recordatorio de lectura *(en desarrollo)* |
+| Maria Camila Soto Zapata | F1 · Progreso y F5 · Estadísticas | O1 · Sesiones de lectura | O5 · Recordatorio de lectura (con su Racha) |
 | Marcos Sánchez García | F2 · Notas y citas | O2 · Préstamos | O6 · Lista de deseos |
-| Javier Zúñiga Carmona | F3 · Categorías | O3 · Alta por ISBN | O7 · Exportar e importar CSV *(en desarrollo)* |
+| Javier Zúñiga Carmona | F3 · Categorías | O3 · Alta por ISBN | O7 · Exportar e importar CSV |
 | Daniel Arévalo Almendros | F4 · Valoraciones y reseñas | O4 · Objetivo anual | O8 · Formato del libro *(en desarrollo)* |
 
 El modelo de características y sus restricciones están en [docs/sesion-3.md](docs/sesion-3.md) y en [docs/modelo-caracteristicas.puml](docs/modelo-caracteristicas.puml) ([PNG](docs/modelo-caracteristicas.png)).
@@ -19,7 +19,7 @@ El modelo de características y sus restricciones están en [docs/sesion-3.md](d
 
 - **Core (obligatorio):** libros con identificador, título no vacío, autor opcional y estado de lectura (Pendiente, Leyendo, Terminado). Se pueden añadir, consultar, editar, cambiar de estado y eliminar. Se guardan en local (JSON).
 - **Comunes (opcionales):** F1 Progreso, F2 Notas y citas, F3 Categorías, F4 Valoraciones y reseñas, F5 Estadísticas.
-- **Originales (opcionales):** O1 Sesiones de lectura (**requiere F1**), O2 Préstamos, O3 Alta por ISBN, O4 Objetivo anual, O6 Lista de deseos.
+- **Originales (opcionales):** O1 Sesiones de lectura (**requiere F1**), O2 Préstamos, O3 Alta por ISBN, O4 Objetivo anual, O5 Recordatorio de lectura (su subfeature Racha **requiere O1**), O6 Lista de deseos, O7 Exportar e importar CSV.
 
 Cada característica se activa en dos momentos:
 
@@ -37,7 +37,10 @@ Cada característica se activa en dos momentos:
 | O2 Préstamos | `Prestamos` | Netanbook Prestamos |
 | O3 Alta por ISBN | `AltaISBN` (usa la red) | Netanbook AltaISBN |
 | O4 Objetivo anual | `ObjetivoAnual` | — |
+| O5 Recordatorio de lectura | `Recordatorio` | — |
+| O5 · Racha | `Racha` (activa también `Recordatorio` y `SesionesLectura`) | — |
 | O6 Lista de deseos | `ListaDeseos` | Netanbook ListaDeseos |
+| O7 Exportar e importar CSV | `ImportarExportar` | Netanbook ImportarExportar |
 
 ## Ejecutar
 
@@ -56,7 +59,7 @@ swift run Netanbook                                   # Base: solo el Core
 swift run Netanbook --traits Progreso                 # Core + F1
 swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas    # Común: Core + F1–F5
 swift run Netanbook --traits Notas,Prestamos,ListaDeseos   # Core + F2, O2 y O6 (plugins de Marcos)
-swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos   # Completo
+swift run Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar,ListaDeseos   # Completo
 ```
 
 > **Windows:** si la ruta del proyecto tiene tildes o espacios y `swift build` falla con `I/O error (code: 514)`, compila con la carpeta de compilación en otra ruta:
@@ -69,7 +72,7 @@ Las pruebas de los ViewModels usan almacenamiento en memoria (`MockBookStoragePr
 ```sh
 swift test                                              # Core
 swift test --traits Notas,Prestamos,ListaDeseos         # F2, O2 y O6
-swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ListaDeseos   # todo
+swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar,ListaDeseos   # todo
 ```
 
 ## Estructura

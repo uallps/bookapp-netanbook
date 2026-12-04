@@ -50,6 +50,7 @@ package "Infrastructure/Plugins" {
   class LibraryContext <<struct>> {
     + books: [Book]
     + addBook: (String, String?) -> UUID?
+    + addBooks: ([Book]) -> Int
   }
   note right of ViewPlugin
     Tipos asociados con EmptyView por defecto:
@@ -115,6 +116,42 @@ package "Features de Marcos (F2, O2 y O6)" {
   end note
 }
 
+package "Features/Categorias (F3)" {
+  class CategoriesPlugin {
+    + name = "F3 · Categorías"
+    + isEnabled: Bool  ' config.showCategories
+    + willDeleteBook(_ book: Book)
+    + includes(_ book: Book) -> Bool
+    + libraryHeaderView(library:)
+    + bookRowView(for:)
+    + bookDetailView(for:)
+    + settingsView()
+  }
+  class BookCategoriesViewModel
+}
+
+package "Features/AltaISBN (O3)" {
+  class ISBNAddPlugin {
+    + name = "O3 · Alta por ISBN"
+    + isEnabled: Bool  ' config.showISBN
+    + willDeleteBook(_ book: Book)
+    + libraryHeaderView(library:)
+    + bookDetailView(for:)
+    + settingsView()
+  }
+  class ISBNAddViewModel
+}
+
+package "Features/ImportarExportar (O7)" {
+  class ImportExportPlugin {
+    + name = "O7 · Exportar e importar CSV"
+    + isEnabled: Bool  ' config.showImportExport
+    + libraryHeaderView(library:)
+    + settingsView()
+  }
+  class CSVTransferViewModel
+}
+
 FeaturePlugin <|-- DataPlugin
 FeaturePlugin <|-- ViewPlugin
 FeaturePlugin <|-- BookFilterPlugin
@@ -125,6 +162,15 @@ DataPlugin <|.. LoansPlugin
 ViewPlugin <|.. LoansPlugin
 DataPlugin <|.. WishlistPlugin
 ViewPlugin <|.. WishlistPlugin
+ViewPlugin <|.. ImportExportPlugin
+DataPlugin <|.. CategoriesPlugin
+ViewPlugin <|.. CategoriesPlugin
+BookFilterPlugin <|.. CategoriesPlugin
+DataPlugin <|.. ISBNAddPlugin
+ViewPlugin <|.. ISBNAddPlugin
+CategoriesPlugin --> BookCategoriesViewModel
+ISBNAddPlugin --> ISBNAddViewModel
+ImportExportPlugin --> CSVTransferViewModel
 
 PluginRegistry o-- "*" FeaturePlugin : plugins
 PluginRegistry ..> PluginView : crea
@@ -135,6 +181,9 @@ NetanbookApp ..> StatisticsPlugin : crea (#if Estadisticas)
 NetanbookApp ..> NotesPlugin : crea (#if Notas)
 NetanbookApp ..> LoansPlugin : crea (#if Prestamos)
 NetanbookApp ..> WishlistPlugin : crea (#if ListaDeseos)
+NetanbookApp ..> ImportExportPlugin : crea (#if ImportarExportar)
+NetanbookApp ..> CategoriesPlugin : crea (#if Categorias)
+NetanbookApp ..> ISBNAddPlugin : crea (#if AltaISBN)
 BookListViewModel ..> PluginRegistry : avisa al borrar\ny al cambiar
 BookListView ..> PluginRegistry : cabecera y filtros
 BookRowView ..> PluginRegistry : vistas de fila
