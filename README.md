@@ -31,16 +31,17 @@ Cada característica se activa en dos momentos:
 | F1 Progreso | `Progreso` | Netanbook Progreso |
 | F2 Notas y citas | `Notas` | Netanbook Notas |
 | F3 Categorías | `Categorias` | Netanbook Categorias |
-| F4 Valoraciones y reseñas | `Valoraciones` | — |
-| F5 Estadísticas | `Estadisticas` | — |
-| O1 Sesiones de lectura | `SesionesLectura` (activa también `Progreso`) | — |
+| F4 Valoraciones y reseñas | `Valoraciones` | Netanbook Valoraciones |
+| F5 Estadísticas | `Estadisticas` | Netanbook Estadisticas |
+| O1 Sesiones de lectura | `SesionesLectura` (activa también `Progreso`) | Netanbook Sesiones (`Progreso SesionesLectura`) |
 | O2 Préstamos | `Prestamos` | Netanbook Prestamos |
 | O3 Alta por ISBN | `AltaISBN` (usa la red) | Netanbook AltaISBN |
-| O4 Objetivo anual | `ObjetivoAnual` | — |
-| O5 Recordatorio de lectura | `Recordatorio` | — |
-| O5 · Racha | `Racha` (activa también `Recordatorio` y `SesionesLectura`) | — |
+| O4 Objetivo anual | `ObjetivoAnual` | Netanbook ObjetivoAnual |
+| O5 Recordatorio de lectura | `Recordatorio` | Netanbook Recordatorio |
+| O5 · Racha | `Racha` (activa también `Recordatorio` y `SesionesLectura`) | Netanbook Racha (`Progreso SesionesLectura Recordatorio Racha`) |
 | O6 Lista de deseos | `ListaDeseos` | Netanbook ListaDeseos |
 | O7 Exportar e importar CSV | `ImportarExportar` | Netanbook ImportarExportar |
+| **Producto completo** | todos los traits | Netanbook Completo |
 
 ## Ejecutar
 
@@ -100,7 +101,7 @@ Cada característica guarda sus datos en su propio fichero JSON, fuera de `Book`
 
 `.github/workflows/ci.yml` se ejecuta en cada push:
 
-- **macOS:** compila los schemes del proyecto de Xcode.
+- **macOS:** compila los schemes del proyecto de Xcode (uno por característica y el completo).
 - **Linux:** compila el producto base y cada característica, comprueba que el código de F1 solo está en el producto que la lleva, arranca la app y pasa las pruebas con cada combinación de traits y con todos a la vez.
 - **Windows:** compila los productos y prueba la interfaz (editar, Ajustes, reiniciar y comprobar que todo se conserva).
 
