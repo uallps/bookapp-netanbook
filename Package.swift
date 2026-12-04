@@ -23,7 +23,10 @@ let package = Package(
     //   swift run --traits SesionesLectura Netanbook → con O1 y, por la restricción
     //     «O1 requires F1», también con F1 (#if SesionesLectura, #if Progreso)
     //   swift run --traits AltaISBN Netanbook → con O3 (#if AltaISBN); usa la red
-    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual.
+    //   swift run --traits Recordatorio Netanbook → con O5 (#if Recordatorio)
+    //   swift run --traits Racha Netanbook → con O5 y su Racha y, por la restricción
+    //     «Racha requires O1», también con O1 y F1 (#if Racha, #if SesionesLectura, #if Progreso)
+    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha.
     // En Xcode, el mismo papel lo cumplen los targets «Netanbook Progreso»,
     // «Netanbook Notas», «Netanbook Categorias», «Netanbook Prestamos» y
     // «Netanbook AltaISBN».
@@ -42,6 +45,14 @@ let package = Package(
         .trait(name: "Prestamos", description: "O2 Préstamos: a quién se ha prestado cada libro"),
         .trait(name: "AltaISBN", description: "O3 Alta por ISBN: rellenar título y autor desde Open Library"),
         .trait(name: "ObjetivoAnual", description: "O4 Objetivo anual: meta de libros al año y fecha de finalización"),
+        .trait(name: "Recordatorio", description: "O5 Recordatorio de lectura: aviso diario «Hoy toca leer» a la hora elegida"),
+        // Racha es hija de O5 y requires O1: activar Racha activa también
+        // Recordatorio y SesionesLectura (y esta, a su vez, Progreso).
+        .trait(
+            name: "Racha",
+            description: "O5 Racha: días seguidos leyendo, calculados con las sesiones de O1 (requiere O1)",
+            enabledTraits: ["Recordatorio", "SesionesLectura"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),

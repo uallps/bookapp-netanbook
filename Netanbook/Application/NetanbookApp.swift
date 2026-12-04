@@ -20,6 +20,25 @@ struct NetanbookApp: App {
     /// producto base no registra ninguno.
     init() {
         let config = AppConfig()
+#if Progreso
+        // F1. Se guarda en una constante porque O1 lo necesita.
+        let progress = ProgressPlugin(config: config)
+        PluginRegistry.shared.register(progress)
+#if SesionesLectura
+        // O1 requires F1: recibe el plugin de F1.
+        let sessions = ReadingSessionsPlugin(config: config, progress: progress)
+        PluginRegistry.shared.register(sessions)
+#endif
+#endif
+#if Recordatorio
+#if Racha
+        // O5 con su Racha, que requires O1: recibe el plugin de O1.
+        PluginRegistry.shared.register(ReadingReminderPlugin(config: config, sessions: sessions))
+#else
+        // O5 sola: funciona sin O1 ni F1.
+        PluginRegistry.shared.register(ReadingReminderPlugin(config: config))
+#endif
+#endif
 #if Estadisticas
         PluginRegistry.shared.register(StatisticsPlugin(config: config))
 #endif
