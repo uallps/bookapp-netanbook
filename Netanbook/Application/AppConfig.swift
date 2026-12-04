@@ -2,14 +2,14 @@ import Foundation
 import Observation
 
 /// Feature flags en ejecución de las características del producto: las cinco
-/// comunes (F1–F5) y las originales (O1–O4).
+/// comunes (F1–F5) y las originales (O1–O4 y O7).
 ///
 /// Es configuración de la aplicación, no datos de los libros. Todas empiezan
 /// desactivadas: el producto arranca mostrando solo el Core. Que el código de
 /// una característica exista en el producto lo decide la compilación
 /// (`#if Progreso`, `#if Notas`, `#if Categorias`, `#if Valoraciones`,
 /// `#if Estadisticas`, `#if SesionesLectura`, `#if Prestamos`, `#if AltaISBN`,
-/// `#if ObjetivoAnual`); estos flags deciden si se muestra.
+/// `#if ObjetivoAnual`, `#if ImportarExportar`); estos flags deciden si se muestra.
 ///
 /// Cada flag se guarda en `UserDefaults` al cambiar, así que se conserva al
 /// cerrar y volver a abrir la app. La app crea una sola configuración y la
@@ -52,6 +52,10 @@ final class AppConfig {
     var showAnnualGoal: Bool {
         didSet { store(showAnnualGoal, forKey: "showAnnualGoal") }
     }
+    /// O7 · Exportar e importar CSV (característica original).
+    var showImportExport: Bool {
+        didSet { store(showImportExport, forKey: "showImportExport") }
+    }
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -66,6 +70,7 @@ final class AppConfig {
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? false
         showISBN = defaults.object(forKey: "showISBN") as? Bool ?? false
         showAnnualGoal = defaults.object(forKey: "showAnnualGoal") as? Bool ?? false
+        showImportExport = defaults.object(forKey: "showImportExport") as? Bool ?? false
     }
 
     private func store(_ value: Bool, forKey key: String) {
@@ -105,6 +110,9 @@ enum Product {
 #endif
 #if ObjetivoAnual
         parts.append("Objetivo Anual")
+#endif
+#if ImportarExportar
+        parts.append("CSV")
 #endif
         guard let last = parts.popLast() else { return "Netanbook" }
         let list = parts.isEmpty ? last : parts.joined(separator: ", ") + " y " + last

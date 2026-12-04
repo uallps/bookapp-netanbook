@@ -17,11 +17,20 @@ struct NetanbookApp: App {
     /// Los plugins se crean y se registran una sola vez, al arrancar la app.
     /// Es el único sitio del código que nombra cada plugin. Cada producto
     /// registra los plugins de sus características (su trait, con `#if`): el
-    /// producto base no registra ninguno.
+    /// producto base no registra ninguno. El orden es el de sus vistas.
     init() {
         let config = AppConfig()
+#if AltaISBN
+        PluginRegistry.shared.register(ISBNAddPlugin(config: config))
+#endif
 #if Estadisticas
         PluginRegistry.shared.register(StatisticsPlugin(config: config))
+#endif
+#if Categorias
+        PluginRegistry.shared.register(CategoriesPlugin(config: config))
+#endif
+#if ImportarExportar
+        PluginRegistry.shared.register(ImportExportPlugin(config: config))
 #endif
         _config = State(wrappedValue: config)
     }

@@ -2,7 +2,8 @@ name: CI
 
 # Compila los dos productos de Netanbook en los tres sistemas:
 # - macOS: los schemes del proyecto de Xcode (Netanbook, Netanbook Progreso,
-#   Netanbook Notas, Netanbook Categorias y Netanbook Prestamos).
+#   Netanbook Notas, Netanbook Categorias, Netanbook Prestamos, Netanbook AltaISBN
+#   y Netanbook ImportarExportar).
 # - Linux y Windows (Swift 6.3): Package.swift sin traits y con --traits Progreso,
 #   comprobación de que el código de F1 solo está en el ejecutable compilado con
 #   Progreso y arranque de los dos productos.
@@ -31,9 +32,9 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar los schemes del proyecto de Xcode (base, Progreso, Notas, Categorias, Prestamos y AltaISBN)
+      - name: Compilar los schemes del proyecto de Xcode (base, Progreso, Notas, Categorias, Prestamos, AltaISBN e ImportarExportar)
         run: |
-          for scheme in "Netanbook" "Netanbook Progreso" "Netanbook Notas" "Netanbook Categorias" "Netanbook Prestamos" "Netanbook AltaISBN"; do
+          for scheme in "Netanbook" "Netanbook Progreso" "Netanbook Notas" "Netanbook Categorias" "Netanbook Prestamos" "Netanbook AltaISBN" "Netanbook ImportarExportar"; do
             xcodebuild -project Netanbook.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -102,10 +103,14 @@ jobs:
         run: |
           swift build --product Netanbook --traits AltaISBN
           swift test --traits AltaISBN
+      - name: Compilar O7 y pasar sus pruebas (trait ImportarExportar)
+        run: |
+          swift build --product Netanbook --traits ImportarExportar
+          swift test --traits ImportarExportar
       - name: Compilar el producto completo y pasar todas las pruebas (todos los traits)
         run: |
-          swift build --product Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual
-          swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual
+          swift build --product Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ImportarExportar
+          swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ImportarExportar
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -136,6 +141,8 @@ jobs:
         run: ./scripts/comprobar-f1.ps1
       - name: Compilar O3 (trait AltaISBN, usa FoundationNetworking)
         run: swift build --product Netanbook --traits AltaISBN
+      - name: Compilar O7 (trait ImportarExportar)
+        run: swift build --product Netanbook --traits ImportarExportar
       - name: Probar la interfaz de los dos productos (persistencia y Ajustes) y capturarla
         run: |
           ./scripts/probar-interfaz.ps1 -Variante base

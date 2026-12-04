@@ -223,4 +223,51 @@ final class ISBNAddViewModelTests: XCTestCase {
         XCTAssertTrue(storage.records.isEmpty)
     }
 }
+
+/// Pruebas de O3 como plugin.
+@MainActor
+final class ISBNAddPluginTests: XCTestCase {
+    private func makeConfig() -> AppConfig {
+        AppConfig(defaults: UserDefaults(suiteName: "ISBNAddPluginTests-\(UUID().uuidString)")!)
+    }
+
+    func testBorrarUnLibroOlvidaSuISBNAunqueEsteApagado() async {
+        let dune = Book(title: "Dune")
+        let emma = Book(title: "Emma")
+        let storage = MockBookISBNStorage(records: [
+            BookISBN(bookID: dune.id, isbn: "9788437604947"),
+            BookISBN(bookID: emma.id, isbn: "9780804429573"),
+        ])
+        let registry = PluginRegistry()
+        registry.register(ISBNAddPlugin(
+            config: makeConfig(),
+            viewModel: ISBNAddViewModel(catalog: MockBookCatalog(), storage: storage)
+        ))
+        let library = BookListViewModel(storageProvider: MockBookStorageProvider(books: [dune, emma]), registry: registry)
+        await library.loadBooks()
+
+        library.removeBook(id: dune.id)
+
+        XCTAssertEqual(storage.records, [BookISBN(bookID: emma.id, isbn: "9780804429573")])
+    }
+
+    func testSusVistasSoloSalenConElAjusteEncendido() async {
+        let config = makeConfig()
+        let registry = PluginRegistry()
+        registry.register(ISBNAddPlugin(
+            config: config,
+            viewModel: ISBNAddViewModel(catalog: MockBookCatalog(), storage: MockBookISBNStorage())
+        ))
+        let book = Book(title: "Dune")
+        let library = LibraryContext(books: [book], addBook: { _, _ in nil })
+
+        XCTAssertTrue(registry.libraryHeaderViews(library: library).isEmpty)
+        XCTAssertEqual(registry.settingsViews().count, 1)
+        config.showISBN = true
+
+        XCTAssertEqual(registry.libraryHeaderViews(library: library).count, 1)
+        XCTAssertEqual(registry.bookDetailViews(for: book).count, 1)
+        XCTAssertTrue(registry.bookRowViews(for: book).isEmpty)
+    }
+}
 #endif

@@ -71,6 +71,20 @@ final class BookListViewModelTests: XCTestCase {
         XCTAssertEqual(storage.storedBooks.count, 3)
     }
 
+    func testAnadirVariosLibrosConSuEstado() async {
+        let storage = MockBookStorageProvider()
+        let viewModel = BookListViewModel(storageProvider: storage)
+        await viewModel.loadBooks()
+        let dune = Book(title: "Dune", status: .finished)
+
+        let added = viewModel.addBooks([dune, Book(title: "  "), dune, viewModel.books[0]])
+        await viewModel.waitForPendingSave()
+
+        XCTAssertEqual(added, 1)
+        XCTAssertEqual(viewModel.book(id: dune.id)?.status, .finished)
+        XCTAssertEqual(storage.storedBooks.count, 3)
+    }
+
     func testElLibroSeCodificaYDecodificaEnJSON() throws {
         let book = Book(title: "El nombre del viento", author: "Patrick Rothfuss", status: .reading)
 
