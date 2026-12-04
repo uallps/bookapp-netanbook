@@ -48,6 +48,15 @@ struct NetanbookApp: App {
 #if Categorias
         PluginRegistry.shared.register(CategoriesPlugin(config: config))
 #endif
+#if Notas
+        PluginRegistry.shared.register(NotesPlugin(config: config))
+#endif
+#if Prestamos
+        PluginRegistry.shared.register(LoansPlugin(config: config))
+#endif
+#if ListaDeseos
+        PluginRegistry.shared.register(WishlistPlugin(config: config))
+#endif
 #if ImportarExportar
         PluginRegistry.shared.register(ImportExportPlugin(config: config))
 #endif

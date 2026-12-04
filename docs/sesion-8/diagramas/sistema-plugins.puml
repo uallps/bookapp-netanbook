@@ -90,6 +90,32 @@ package "Features/Estadisticas (F5)" {
   }
 }
 
+package "Features de Marcos (F2, O2 y O6)" {
+  class NotesPlugin {
+    + name = "F2 · Notas y citas"
+    + willDeleteBook(_:)  ' borra sus notas
+    + bookDetailView(for:)
+    + settingsView()
+  }
+  class LoansPlugin {
+    + name = "O2 · Préstamos"
+    + willDeleteBook(_:)  ' borra sus préstamos
+    + bookDetailView(for:)
+    + settingsView()
+  }
+  class WishlistPlugin {
+    + name = "O6 · Lista de deseos"
+    + willDeleteBook(_:)  ' olvida de qué deseo salió
+    + libraryHeaderView(library:)
+    + bookDetailView(for:)
+    + settingsView()
+  }
+  note bottom of WishlistPlugin
+    «¡Lo tengo!» usa library.addBook
+    (alta del Core) sin conocer su ViewModel.
+  end note
+}
+
 package "Features/Categorias (F3)" {
   class CategoriesPlugin {
     + name = "F3 · Categorías"
@@ -130,6 +156,12 @@ FeaturePlugin <|-- DataPlugin
 FeaturePlugin <|-- ViewPlugin
 FeaturePlugin <|-- BookFilterPlugin
 ViewPlugin <|.. StatisticsPlugin
+DataPlugin <|.. NotesPlugin
+ViewPlugin <|.. NotesPlugin
+DataPlugin <|.. LoansPlugin
+ViewPlugin <|.. LoansPlugin
+DataPlugin <|.. WishlistPlugin
+ViewPlugin <|.. WishlistPlugin
 ViewPlugin <|.. ImportExportPlugin
 DataPlugin <|.. CategoriesPlugin
 ViewPlugin <|.. CategoriesPlugin
@@ -146,6 +178,9 @@ ViewPlugin ..> LibraryContext : recibe
 
 NetanbookApp ..> PluginRegistry : register(...)
 NetanbookApp ..> StatisticsPlugin : crea (#if Estadisticas)
+NetanbookApp ..> NotesPlugin : crea (#if Notas)
+NetanbookApp ..> LoansPlugin : crea (#if Prestamos)
+NetanbookApp ..> WishlistPlugin : crea (#if ListaDeseos)
 NetanbookApp ..> ImportExportPlugin : crea (#if ImportarExportar)
 NetanbookApp ..> CategoriesPlugin : crea (#if Categorias)
 NetanbookApp ..> ISBNAddPlugin : crea (#if AltaISBN)

@@ -13,6 +13,7 @@
 		6F069368EB64BFE28183523F /* Netanbook Prestamos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Netanbook Prestamos.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C47E6A0F3B2D4E5F6A7B8C01 /* Netanbook Categorias.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Netanbook Categorias.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D58F7B1A4C3E5F6A7B8C9D01 /* Netanbook AltaISBN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Netanbook AltaISBN.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A6D2E4F8B1C3D5E7F9A0B201 /* Netanbook ListaDeseos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Netanbook ListaDeseos.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E6908C2B5D4F6A7B8C9D0E11 /* Netanbook ImportarExportar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Netanbook ImportarExportar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -67,6 +68,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A6D2E4F8B1C3D5E7F9A0B202 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E6908C2B5D4F6A7B8C9D0E12 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -94,6 +102,7 @@
 				6F069368EB64BFE28183523F /* Netanbook Prestamos.app */,
 				C47E6A0F3B2D4E5F6A7B8C01 /* Netanbook Categorias.app */,
 				D58F7B1A4C3E5F6A7B8C9D01 /* Netanbook AltaISBN.app */,
+				A6D2E4F8B1C3D5E7F9A0B201 /* Netanbook ListaDeseos.app */,
 				E6908C2B5D4F6A7B8C9D0E11 /* Netanbook ImportarExportar.app */,
 			);
 			name = Products;
@@ -234,6 +243,28 @@
 			productReference = D58F7B1A4C3E5F6A7B8C9D01 /* Netanbook AltaISBN.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A6D2E4F8B1C3D5E7F9A0B203 /* Netanbook ListaDeseos */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6D2E4F8B1C3D5E7F9A0B208 /* Build configuration list for PBXNativeTarget "Netanbook ListaDeseos" */;
+			buildPhases = (
+				A6D2E4F8B1C3D5E7F9A0B205 /* Sources */,
+				A6D2E4F8B1C3D5E7F9A0B202 /* Frameworks */,
+				A6D2E4F8B1C3D5E7F9A0B204 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0B71288A6D3F54CF568FEC58 /* Netanbook */,
+			);
+			name = "Netanbook ListaDeseos";
+			packageProductDependencies = (
+			);
+			productName = Netanbook;
+			productReference = A6D2E4F8B1C3D5E7F9A0B201 /* Netanbook ListaDeseos.app */;
+			productType = "com.apple.product-type.application";
+		};
 		E6908C2B5D4F6A7B8C9D0E13 /* Netanbook ImportarExportar */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E6908C2B5D4F6A7B8C9D0E18 /* Build configuration list for PBXNativeTarget "Netanbook ImportarExportar" */;
@@ -291,6 +322,7 @@
 				7048720D367DBFCCF05E6AA9 /* Netanbook Prestamos */,
 				C47E6A0F3B2D4E5F6A7B8C03 /* Netanbook Categorias */,
 				D58F7B1A4C3E5F6A7B8C9D03 /* Netanbook AltaISBN */,
+				A6D2E4F8B1C3D5E7F9A0B203 /* Netanbook ListaDeseos */,
 				E6908C2B5D4F6A7B8C9D0E13 /* Netanbook ImportarExportar */,
 			);
 		};
@@ -333,6 +365,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D58F7B1A4C3E5F6A7B8C9D04 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6D2E4F8B1C3D5E7F9A0B204 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -385,6 +424,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D58F7B1A4C3E5F6A7B8C9D05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6D2E4F8B1C3D5E7F9A0B205 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -944,6 +990,49 @@
 			};
 			name = Debug;
 		};
+		A6D2E4F8B1C3D5E7F9A0B206 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.ual.Netanbook.ListaDeseos;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "ListaDeseos $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
 		E6908C2B5D4F6A7B8C9D0E16 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1074,6 +1163,49 @@
 			};
 			name = Release;
 		};
+		A6D2E4F8B1C3D5E7F9A0B207 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.ual.Netanbook.ListaDeseos;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "ListaDeseos $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 		E6908C2B5D4F6A7B8C9D0E17 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1179,6 +1311,15 @@
 			buildConfigurations = (
 				D58F7B1A4C3E5F6A7B8C9D06 /* Debug */,
 				D58F7B1A4C3E5F6A7B8C9D07 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A6D2E4F8B1C3D5E7F9A0B208 /* Build configuration list for PBXNativeTarget "Netanbook ListaDeseos" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6D2E4F8B1C3D5E7F9A0B206 /* Debug */,
+				A6D2E4F8B1C3D5E7F9A0B207 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -26,11 +26,12 @@ let package = Package(
     //   swift run --traits Recordatorio Netanbook → con O5 (#if Recordatorio)
     //   swift run --traits Racha Netanbook → con O5 y su Racha y, por la restricción
     //     «Racha requires O1», también con O1 y F1 (#if Racha, #if SesionesLectura, #if Progreso)
+    //   swift run --traits ListaDeseos Netanbook → con O6 (#if ListaDeseos)
     //   swift run --traits ImportarExportar Netanbook → con O7 (#if ImportarExportar)
-    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar.
+    // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar,ListaDeseos.
     // En Xcode, el mismo papel lo cumplen los targets «Netanbook Progreso»,
     // «Netanbook Notas», «Netanbook Categorias», «Netanbook Prestamos»,
-    // «Netanbook AltaISBN» y «Netanbook ImportarExportar».
+    // «Netanbook AltaISBN», «Netanbook ImportarExportar» y «Netanbook ListaDeseos».
     traits: [
         .trait(name: "Progreso", description: "F1 Progreso: páginas leídas de cada libro"),
         .trait(name: "Notas", description: "F2 Notas y citas: anotaciones de cada libro"),
@@ -54,6 +55,7 @@ let package = Package(
             description: "O5 Racha: días seguidos leyendo, calculados con las sesiones de O1 (requiere O1)",
             enabledTraits: ["Recordatorio", "SesionesLectura"]
         ),
+        .trait(name: "ListaDeseos", description: "O6 Lista de deseos: libros que se quieren conseguir y que pasan a la biblioteca al tenerlos"),
         .trait(name: "ImportarExportar", description: "O7 Exportar e importar CSV: de Netanbook y de Goodreads"),
     ],
     dependencies: [
