@@ -7,18 +7,8 @@ import SwiftUI
 /// los plugins para este libro.
 struct BookRowView: View {
     let book: Book
-    /// Flag de F1 en ejecución (`AppConfig.showProgress`).
-    let showProgress: Bool
-#if Progreso
-    /// Datos de F1 para este libro. Solo existen en el producto con Progreso.
-    let progress: ReadingProgress?
-#endif
     /// Acción del botón de estado.
     let changeStatus: () -> Void
-#if Progreso
-    /// Acción del botón de F1 para avanzar páginas.
-    let advanceProgress: () -> Void
-#endif
 
     var body: some View {
         HStack {
@@ -34,11 +24,6 @@ struct BookRowView: View {
                 ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
                     pluginView.view
                 }
-#if Progreso
-                if showProgress {
-                    ReadingProgressView(progress: progress, advance: advanceProgress)
-                }
-#endif
             }
         }
     }

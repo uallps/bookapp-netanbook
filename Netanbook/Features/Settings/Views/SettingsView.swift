@@ -19,17 +19,11 @@ struct SettingsView: View {
                 ForEach(pluginSettings) { pluginView in
                     pluginView.view
                 }
-#if Progreso
-                Toggle("Mostrar el progreso de lectura", isOn: $config.showProgress)
-#endif
 #if Notas
                 Toggle("Mostrar notas y citas", isOn: $config.showNotes)
 #endif
 #if Valoraciones
                 Toggle("Mostrar valoraciones y reseñas", isOn: $config.showReviews)
-#endif
-#if SesionesLectura
-                Toggle("Mostrar sesiones de lectura", isOn: $config.showReadingSessions)
 #endif
 #if Prestamos
                 Toggle("Mostrar préstamos", isOn: $config.showLoans)
@@ -37,7 +31,7 @@ struct SettingsView: View {
 #if ObjetivoAnual
                 Toggle("Mostrar objetivo anual", isOn: $config.showAnnualGoal)
 #endif
-#if !(Progreso || Notas || Valoraciones || SesionesLectura || Prestamos || ObjetivoAnual)
+#if !(Notas || Valoraciones || Prestamos || ObjetivoAnual)
                 // Sin características sin migrar: si tampoco hay plugins, es el producto base.
                 if pluginSettings.isEmpty {
                     Text("Este producto solo incluye el Core: no hay características que activar.")

@@ -22,6 +22,11 @@ name: CI
 # - Linux compila además F1, F5 y O1 (--traits Estadisticas y --traits SesionesLectura,
 #   que activa Progreso), pasa sus pruebas y compila y prueba el producto completo
 #   con todos los traits a la vez.
+# - Linux compila además O3 (--traits AltaISBN; sus pruebas no usan la red) y O7
+#   (--traits ImportarExportar) y pasa sus pruebas.
+# - Windows compila además O3 y O7.
+# - Linux compila además O5 sola (--traits Recordatorio) y con su Racha (--traits Racha,
+#   que activa Recordatorio, SesionesLectura y Progreso) y pasa sus pruebas.
 # Los resultados de las comprobaciones salen como anotaciones en la página del workflow.
 on:
   push:
@@ -103,14 +108,20 @@ jobs:
         run: |
           swift build --product Netanbook --traits AltaISBN
           swift test --traits AltaISBN
+      - name: Compilar O5 sola y con su Racha y pasar sus pruebas (traits Recordatorio y Racha)
+        run: |
+          swift build --product Netanbook --traits Recordatorio
+          swift test --traits Recordatorio
+          swift build --product Netanbook --traits Racha
+          swift test --traits Racha
       - name: Compilar O7 y pasar sus pruebas (trait ImportarExportar)
         run: |
           swift build --product Netanbook --traits ImportarExportar
           swift test --traits ImportarExportar
       - name: Compilar el producto completo y pasar todas las pruebas (todos los traits)
         run: |
-          swift build --product Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ImportarExportar
-          swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,ImportarExportar
+          swift build --product Netanbook --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar
+          swift test --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -93,6 +93,10 @@ Solo implementas los que usas. Los demás quedan vacíos y no aparecen en pantal
 
 **Para no pisarnos:** migrad de uno en uno y haced `git pull` antes de empezar. Todos tocamos `BookListView.swift`, `BookDetailView.swift` y `SettingsView.swift`, aunque cada uno solo quita sus bloques.
 
+## Vistas de Ajustes sin `@State`
+
+En Windows, SwiftOpenUI monta tarde las vistas con `@State` y, **dentro de Ajustes**, las deja con 0 px de ancho: no se ven ni se pueden pulsar. Si tu ajuste necesita algo más que un `Toggle` (por ejemplo, un campo de texto), guarda lo que se escribe en tu ViewModel (`@Observable`) y pásalo a la vista como `Binding`. Así lo hace O5 (`ReadingReminderSettingsView` y `timeDraft` en `ReadingReminderViewModel`). En el detalle y en la fila, las vistas con `@State` sí se ven bien (F1 y O1 las usan).
+
 ## En Windows
 
 Si `swift build` da `I/O error (code: 514)` en `.build`, compila con la carpeta de compilación en otro sitio, sin tildes:

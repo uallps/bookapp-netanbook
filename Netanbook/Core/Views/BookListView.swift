@@ -5,14 +5,6 @@ struct BookListView: View {
     @State private var viewModel: BookListViewModel
     /// La configuración la crea la app y llega por el entorno: es la misma que edita Ajustes.
     @Environment(AppConfig.self) private var config
-#if Progreso
-    /// ViewModel de F1: independiente del listado y del libro.
-    @State private var progressViewModel = ReadingProgressViewModel()
-#endif
-#if SesionesLectura
-    /// ViewModel de O1: independiente del listado, del libro y de F1.
-    @State private var sessionsViewModel = ReadingSessionsViewModel()
-#endif
 #if Notas
     /// ViewModel de F2: independiente del listado y del libro.
     @State private var notesViewModel = BookNotesViewModel()
@@ -95,46 +87,13 @@ struct BookListView: View {
         }
     }
 
-    /// Detalle del libro. Con F1, F2, F4, O1, O2 u O4 compiladas y su ajuste
-    /// activado, le pasa closures para leer y cambiar sus datos, igual que el
-    /// enlace al libro: el detalle no conoce los ViewModels.
+    /// Detalle del libro. Con F2, F4, O2 u O4 compiladas y su ajuste activado, le
+    /// pasa closures para leer y cambiar sus datos, igual que el enlace al libro:
+    /// el detalle no conoce los ViewModels.
+    /// (F1, F3, O1 y O3 ya son plugins: el detalle muestra sus vistas a través del registro.)
     private func detail(for book: Book) -> BookDetailView {
-#if Progreso || Notas || Valoraciones || Prestamos || ObjetivoAnual
+#if Notas || Valoraciones || Prestamos || ObjetivoAnual
         var detail = BookDetailView(book: binding(for: book))
-#if Progreso
-        if config.showProgress {
-            detail.progress = ProgressForBook(
-                progress: { progressViewModel.progress(for: book.id) },
-                save: { progressViewModel.setProgress(bookID: book.id, currentPage: $0, totalPages: $1) }
-            )
-        }
-#endif
-#if SesionesLectura
-        if config.showReadingSessions {
-            // O1 requiere F1: la sesión empieza en la página actual de F1 y, al
-            // terminarla, la página final pasa a ser la página actual de F1.
-            detail.sessions = SessionsForBook(
-                active: { sessionsViewModel.activeSession(for: book.id) },
-                history: { sessionsViewModel.history(for: book.id) },
-                currentPage: { progressViewModel.progress(for: book.id)?.currentPage ?? 0 },
-                totalPages: { progressViewModel.progress(for: book.id)?.totalPages },
-                start: {
-                    let page = progressViewModel.progress(for: book.id)?.currentPage ?? 0
-                    return sessionsViewModel.start(bookID: book.id, fromPage: page)
-                },
-                stop: { endPage in
-                    if let total = progressViewModel.progress(for: book.id)?.totalPages, endPage > total {
-                        return false
-                    }
-                    guard sessionsViewModel.stop(bookID: book.id, atPage: endPage) != nil else { return false }
-                    progressViewModel.setCurrentPage(bookID: book.id, page: endPage)
-                    return true
-                },
-                cancel: { sessionsViewModel.cancel(bookID: book.id) },
-                remove: { sessionsViewModel.removeSession(id: $0) }
-            )
-        }
-#endif
 #if Notas
         if config.showNotes {
             detail.notes = NotesForBook(
@@ -184,27 +143,11 @@ struct BookListView: View {
 #endif
     }
 
-    /// Contenido de la fila: el libro, los flags y las acciones como closures.
+    /// Contenido de la fila: el libro y la acción del botón de estado como closure.
+    /// (Lo que añaden los plugins, como el progreso de F1, lo pone la propia fila.)
     private func rowContent(for book: Book) -> BookRowView {
-#if Progreso
-        return BookRowView(
+        BookRowView(
             book: book,
-            showProgress: config.showProgress,
-            progress: progressViewModel.progress(for: book.id),
-            changeStatus: {
-                viewModel.advanceStatus(id: book.id)
-#if ObjetivoAnual
-                if let updated = viewModel.book(id: book.id) {
-                    annualGoalViewModel.syncBookStatus(bookID: book.id, status: updated.status)
-                }
-#endif
-            },
-            advanceProgress: { progressViewModel.advance(bookID: book.id) }
-        )
-#else
-        return BookRowView(
-            book: book,
-            showProgress: config.showProgress,
             changeStatus: {
                 viewModel.advanceStatus(id: book.id)
 #if ObjetivoAnual
@@ -214,7 +157,6 @@ struct BookListView: View {
 #endif
             }
         )
-#endif
     }
 
     /// Un enlace (`Binding`) para que el detalle edite el libro.
@@ -232,15 +174,9 @@ struct BookListView: View {
 
     /// Borra el libro. El ViewModel avisa al registro y cada plugin de datos borra
     /// lo suyo. Las características que aún no son plugins se borran aquí
-    /// (F1, F2, F4, O1, O2 y O4): estas líneas desaparecen al migrarlas.
+    /// (F2, F4, O2 y O4): estas líneas desaparecen al migrarlas.
     private func removeBook(id: UUID) {
         viewModel.removeBook(id: id)
-#if Progreso
-        progressViewModel.removeProgress(bookID: id)
-#endif
-#if SesionesLectura
-        sessionsViewModel.removeSessions(bookID: id)
-#endif
 #if Notas
         notesViewModel.removeNotes(bookID: id)
 #endif
