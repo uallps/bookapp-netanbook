@@ -3,7 +3,9 @@ name: CI
 # Compila los dos productos de Netanbook en los tres sistemas:
 # - macOS: los schemes del proyecto de Xcode (Netanbook, Netanbook Progreso,
 #   Netanbook Notas, Netanbook Categorias, Netanbook Prestamos, Netanbook AltaISBN,
-#   Netanbook ImportarExportar y Netanbook ListaDeseos).
+#   Netanbook ImportarExportar, Netanbook ListaDeseos, Netanbook Valoraciones,
+#   Netanbook Estadisticas, Netanbook Sesiones, Netanbook ObjetivoAnual,
+#   Netanbook Recordatorio, Netanbook Racha y Netanbook Completo).
 # - Linux y Windows (Swift 6.3): Package.swift sin traits y con --traits Progreso,
 #   comprobación de que el código de F1 solo está en el ejecutable compilado con
 #   Progreso y arranque de los dos productos.
@@ -40,9 +42,9 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar los schemes del proyecto de Xcode (base, Progreso, Notas, Categorias, Prestamos, AltaISBN, ImportarExportar y ListaDeseos)
+      - name: Compilar los schemes del proyecto de Xcode (base, cada característica y Completo)
         run: |
-          for scheme in "Netanbook" "Netanbook Progreso" "Netanbook Notas" "Netanbook Categorias" "Netanbook Prestamos" "Netanbook AltaISBN" "Netanbook ImportarExportar" "Netanbook ListaDeseos"; do
+          for scheme in "Netanbook" "Netanbook Progreso" "Netanbook Notas" "Netanbook Categorias" "Netanbook Prestamos" "Netanbook AltaISBN" "Netanbook ImportarExportar" "Netanbook ListaDeseos" "Netanbook Valoraciones" "Netanbook Estadisticas" "Netanbook Sesiones" "Netanbook ObjetivoAnual" "Netanbook Recordatorio" "Netanbook Racha" "Netanbook Completo"; do
             xcodebuild -project Netanbook.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 

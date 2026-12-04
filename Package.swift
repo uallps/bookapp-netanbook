@@ -31,7 +31,10 @@ let package = Package(
     // Los traits se combinan: --traits Progreso,Notas,Categorias,Valoraciones,Estadisticas,SesionesLectura,Prestamos,AltaISBN,ObjetivoAnual,Recordatorio,Racha,ImportarExportar,ListaDeseos.
     // En Xcode, el mismo papel lo cumplen los targets «Netanbook Progreso»,
     // «Netanbook Notas», «Netanbook Categorias», «Netanbook Prestamos»,
-    // «Netanbook AltaISBN», «Netanbook ImportarExportar» y «Netanbook ListaDeseos».
+    // «Netanbook AltaISBN», «Netanbook ImportarExportar», «Netanbook ListaDeseos»,
+    // «Netanbook Valoraciones», «Netanbook Estadisticas», «Netanbook Sesiones»,
+    // «Netanbook ObjetivoAnual», «Netanbook Recordatorio», «Netanbook Racha»
+    // y, con todas las características, «Netanbook Completo».
     traits: [
         .trait(name: "Progreso", description: "F1 Progreso: páginas leídas de cada libro"),
         .trait(name: "Notas", description: "F2 Notas y citas: anotaciones de cada libro"),

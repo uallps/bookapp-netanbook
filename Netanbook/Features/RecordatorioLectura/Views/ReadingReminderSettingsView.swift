@@ -18,6 +18,25 @@ struct ReadingReminderSettingsView: View {
     let save: () -> Void
 
     var body: some View {
+#if os(macOS)
+        // En macOS, el Form de Ajustes pone los interruptores en una columna
+        // centrada, pero una vista de varias filas como esta se pega a la
+        // izquierda. Dentro de un LabeledContent sin etiqueta va a la misma
+        // columna que los interruptores de los demás plugins, y con un ancho
+        // máximo el campo de la hora no ocupa toda la ventana. Solo en macOS:
+        // SwiftOpenUI (Windows y Linux) sigue usando la vista tal cual.
+        LabeledContent {
+            content
+                .frame(maxWidth: 320, alignment: .leading)
+        } label: {
+            EmptyView()
+        }
+#else
+        content
+#endif
+    }
+
+    private var content: some View {
         VStack(alignment: .leading) {
             Toggle("Mostrar recordatorio de lectura", isOn: isOn)
             HStack {
